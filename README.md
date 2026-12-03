@@ -181,7 +181,7 @@ All are off by default.
 pnpm lint && pnpm typecheck && pnpm coverage && pnpm check:secrets
 ```
 
-294 tests run offline; real network calls are blocked. Line coverage is enforced at 85% or more on `src/core` and `src/cmc`. To block secrets before each commit:
+295 tests run offline; real network calls are blocked. Line coverage is enforced at 85% or more on `src/core` and `src/cmc`. To block secrets before each commit:
 
 ```bash
 git config core.hooksPath scripts/hooks

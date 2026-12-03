@@ -72,6 +72,9 @@ const SERVER_DELAYS_MS = [1_500, 4_000];
 const PLAN_BLOCK_MS = 60 * 60_000;
 const CACHE_LIMIT = 3000;
 
+/** Time until the next UTC minute, plus a second for clock drift. */
+export const msToNextMinute = (now: number): number => 60_000 - (now % 60_000) + 1_000;
+
 export function parseStatus(json: unknown): CmcStatus | null {
   if (typeof json !== 'object' || json === null || !('status' in json)) return null;
   const raw = (json as { status: unknown }).status;
@@ -243,7 +246,9 @@ export class CmcClient {
       const kind = classifyFailure(receipt.httpStatus, errorCode);
       const message = receipt.cmcStatus?.error_message || `HTTP ${receipt.httpStatus}`;
       if (kind === 'rate' && rateTry < RATE_DELAYS_MS.length && !this.recorded) {
-        const delay = RATE_DELAYS_MS[rateTry++] as number;
+        const step = RATE_DELAYS_MS[rateTry++] as number;
+        // CMC resets a key's limit at the start of each minute, so retrying before that only fails again.
+        const delay = this.apiKey && errorCode === '1008' ? msToNextMinute(this.now()) : step;
         this.limiter.pause(delay); // the pool is shared, so hold everyone
         await this.sleep(delay);
         continue;

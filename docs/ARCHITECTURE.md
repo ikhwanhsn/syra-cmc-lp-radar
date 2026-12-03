@@ -35,4 +35,4 @@ The process is stateful (stream, timers, SSE), so use a long-running server. `re
 - **Reads:** regime and token data are served from memory and refreshed behind the reader. Receipts keep their real `fetchedAt`.
 - **Network:** scan-based answers carry an ETag per version, so a repeat poll costs a 304. The UI asks for compact receipts (`receipts=compact`) and loads the full proof from `/api/receipts` on click.
 - **Page:** hashed assets are cached for good, data requests start before the script loads, and Preact stands in for React in the bundle.
-- **Deploys:** `/api/health` answers 503 until the first keyed scan is ready (45 s at most), so the old instance keeps serving.
+- **Deploys:** `/api/health` answers 503 until the first keyed scan is ready (120 s at most), so the old instance keeps serving.

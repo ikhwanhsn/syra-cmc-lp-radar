@@ -9,8 +9,8 @@ import { createRoutes } from './routes.js';
 
 const app = createApp();
 const started = Date.now();
-/** Long enough for a keyed first scan. After that the server takes traffic with or without data. */
-const WARM_MS = 45_000;
+/** Long enough for a keyed first scan that meets one rate-limit reset. After that the server takes traffic with or without data. */
+const WARM_MS = 120_000;
 const routes = createRoutes(app, {
   warming: () =>
     Boolean(app.config.publicBaseUrl) &&

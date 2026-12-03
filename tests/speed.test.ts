@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
+import { msToNextMinute } from '../src/cmc/client.js';
 import { Limiter } from '../src/cmc/limiter.js';
 import { loadConfig } from '../src/config.js';
 import { BodyCache } from '../src/server/cache.js';
@@ -56,6 +57,11 @@ describe('Limiter', () => {
     await vi.advanceTimersByTimeAsync(2_100);
     expect(started).toBe(3);
   });
+});
+
+it('waits for the minute reset after a keyed 429', () => {
+  expect(msToNextMinute(Date.parse('2026-12-03T09:47:41Z'))).toBe(20_000);
+  expect(msToNextMinute(Date.parse('2026-12-03T09:48:00Z'))).toBe(61_000);
 });
 
 describe('versioned responses', () => {
