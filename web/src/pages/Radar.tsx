@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useApi, type RadarData, type RegimeData, type RepeatData } from '../api';
+import { PoolField } from '../PoolField';
+import { useApi, type MethodData, type RadarData, type RegimeData, type RepeatData } from '../api';
 import { ClassTag, className, M, Notice, Num, Panel, Table, ago, registerReceipts, short, usd } from '../ui';
 
 const FILTERS = ['ALL', 'COOLED_RUNNER', 'WATCH', 'TOO_THIN', 'FRENZY', 'RISK_BLOCK', 'DATA_SUSPECT'] as const;
@@ -9,6 +10,7 @@ export function Radar() {
   const { data, error } = useApi<RadarData>('/api/radar?limit=300', 5_000);
   const { data: regime } = useApi<RegimeData>('/api/regime', 120_000);
   const { data: repeat } = useApi<RepeatData>('/api/repeat-lps', 30_000);
+  const { data: method } = useApi<MethodData>('/api/method');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('ALL');
   registerReceipts(data?.receipts);
   registerReceipts(regime?.receipts);
@@ -33,41 +35,64 @@ export function Radar() {
     filter === 'ALL' ? row.verdict.classification !== 'DATA_SUSPECT' : row.verdict.classification === filter,
   );
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Meteora DLMM pools</h1>
-          <p className="max-w-[70ch] text-soft">
-            Pools that ran, cooled off and still trade rank first. Frenzies and risky tokens are dimmed. Select any
-            number to see the CMC call behind it.
-          </p>
+    <div className="grid gap-6">
+      <section className="dither -mx-5 -mt-8 px-5 pt-10 pb-8 sm:rounded-b-3xl">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div>
+            <p className="note mb-4 flex items-center gap-2">
+              {data.mode !== 'recorded' && <span className="live-dot" aria-hidden="true" />}
+              // {data.mode === 'recorded' ? 'recorded session' : 'live telemetry'}
+            </p>
+            <h1 className="display text-4xl sm:text-5xl">
+              Pools that ran,
+              <br />
+              then <em>cooled.</em>
+            </h1>
+            <p className="mt-4 max-w-[52ch] text-[15px] text-soft">
+              Meteora DLMM pools that still trade after the hype rank first. Frenzies and risky tokens are dimmed.
+              Select any number to see the CoinMarketCap call behind it.
+            </p>
+            <p className="note mt-5">
+              //{' '}
+              {progress ??
+                (data.mode === 'recorded'
+                  ? `recorded ${data.finishedAt.slice(0, 16).replace('T', ' ')} UTC`
+                  : `scanned ${ago(data.finishedAt)}`)}
+              : {data.stats.fetched} pools read, {data.rows.filter((row) => row.enrichment).length} checked,{' '}
+              {data.notEnriched} past the shortlist limit
+            </p>
+          </div>
+          {method && (
+            <PoolField
+              rows={data.rows}
+              band={{
+                x: [method.rules.cooled.minDrawdownPct, method.rules.cooled.maxDrawdownPct],
+                y: [method.rules.cooled.minTurnover, method.rules.cooled.maxTurnover],
+              }}
+            />
+          )}
         </div>
-        <p className="text-[13px] text-faint">
-          {progress ??
-            (data.mode === 'recorded'
-              ? `Recorded ${data.finishedAt.slice(0, 16).replace('T', ' ')} UTC`
-              : `Scanned ${ago(data.finishedAt)}`)}
-          . {data.stats.fetched} pools read, {data.rows.filter((row) => row.enrichment).length} checked,{' '}
-          {data.notEnriched} not checked (shortlist limit).
-        </p>
-      </div>
+      </section>
 
       {regime && (
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-lg border border-line bg-panel px-4 py-3">
-          <span>
-            Market regime{' '}
-            <strong
-              className={regime.regime === 'RISK_OFF' ? 'text-bad' : regime.regime === 'RISK_ON' ? 'text-good' : ''}
+        <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-panel sm:grid-cols-3 lg:grid-cols-6">
+          <div className="px-5 py-4">
+            <dt className="note">market regime</dt>
+            <dd
+              className={`mt-1 text-lg font-medium capitalize ${regime.regime === 'RISK_OFF' ? 'text-bad' : regime.regime === 'RISK_ON' ? 'text-good' : ''}`}
             >
               {regime.regime.replace('_', ' ').toLowerCase()}
-            </strong>
-          </span>
+            </dd>
+          </div>
           {regime.inputs.map((input) => (
-            <span key={input.name} className="text-soft">
-              {input.name} <M title={input.name} metric={input.metric} className="text-ink" />
-            </span>
+            <div key={input.name} className="px-5 py-4">
+              <dt className="note">{input.name.toLowerCase()}</dt>
+              <dd className="mt-1">
+                <M title={input.name} metric={input.metric} className="!text-lg text-ink" />
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       )}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by class">
@@ -76,10 +101,10 @@ export function Radar() {
             key={value}
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
-            className={`rounded border px-3 py-1 text-[13px] ${filter === value ? 'border-accent text-ink' : 'border-line text-soft hover:text-ink'}`}
+            className={`rounded-full border px-4 py-2 text-[13px] ${filter === value ? 'border-ink bg-ink text-bg' : 'border-line text-soft hover:border-faint hover:text-ink'}`}
           >
             {value === 'ALL' ? 'All' : className(value)}{' '}
-            <span className="num text-[12px] text-faint">
+            <span className="num text-[12px] opacity-70">
               {value === 'ALL' ? data.rows.length - (data.counts.DATA_SUSPECT ?? 0) : (data.counts[value] ?? 0)}
             </span>
           </button>
@@ -88,7 +113,7 @@ export function Radar() {
 
       <Panel pad={false}>
         {rows.length === 0 ? (
-          <p className="px-4 py-6 text-soft">
+          <p className="px-5 py-6 text-soft">
             No pools in this class right now.
             {filter === 'COOLED_RUNNER' &&
               ' The rules are strict, and most scans find few or none. Look at Watch for the closest ones.'}
@@ -128,12 +153,22 @@ export function Radar() {
                   </td>
                   <td>
                     {score ? (
-                      <Num
-                        title="Score, 0 to 100"
-                        text={score.total.toFixed(1)}
-                        ids={[...pool.receiptIds, ...(e?.hourlyVol.receiptIds ?? []), ...(e?.flow?.receiptIds ?? [])]}
-                        label="DERIVED"
-                      />
+                      <>
+                        <Num
+                          title="Score, 0 to 100"
+                          text={score.total.toFixed(1)}
+                          ids={[...pool.receiptIds, ...(e?.hourlyVol.receiptIds ?? []), ...(e?.flow?.receiptIds ?? [])]}
+                          label="DERIVED"
+                        />
+                        <div className="mt-1 h-1 w-14 bg-raised" aria-hidden="true">
+                          <div
+                            className={
+                              verdict.classification === 'COOLED_RUNNER' ? 'h-full bg-accent' : 'h-full bg-faint'
+                            }
+                            style={{ width: `${score.total}%` }}
+                          />
+                        </div>
+                      </>
                     ) : (
                       <span className="text-faint">none</span>
                     )}

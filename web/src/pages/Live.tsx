@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApi, type LiveData } from '../api';
-import { Notice, Num, Panel, Table, registerReceipts, short, usd, utc } from '../ui';
+import { Notice, PageHead, Num, Panel, Table, registerReceipts, short, usd, utc } from '../ui';
 
 type Event = LiveData['events'][number];
 type Alert = LiveData['alerts'][number];
@@ -69,21 +69,20 @@ export function Live() {
   if (!data) return <Notice>Loading the live feed…</Notice>;
   const { status } = data;
   return (
-    <div className="grid gap-5">
-      <div>
-        <h1 className="text-xl font-semibold">Live feed</h1>
-        <p className="text-soft">
+    <div className="grid gap-6">
+      <PageHead note="live_feed" title="Live liquidity">
+        <p>
           {status.note} {connected ? '' : 'Reconnecting to this server…'}
         </p>
-        <p className="num mt-1 text-[12px] text-faint">
+        <p className="note mt-1">
           mode {status.mode}, state {status.state}, subscriptions {status.subscriptions}, frames {status.frames}
           {status.lastError ? `, last error: ${status.lastError}` : ''}
         </p>
-      </div>
+      </PageHead>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel title="LP adds and removes" pad={false}>
           {events.length === 0 ? (
-            <p className="px-4 py-5 text-soft">
+            <p className="px-5 py-5 text-soft">
               {status.mode === 'websocket'
                 ? 'Waiting for the first event.'
                 : 'Watch a pool to start polling its LP events.'}
@@ -94,7 +93,7 @@ export function Live() {
                 <tr key={event.id} className="border-b border-line/60 last:border-0">
                   <td className="num whitespace-nowrap text-soft">{utc(event.ts)}</td>
                   <td>{event.symbol}</td>
-                  <td>{event.type}</td>
+                  <td className={event.type === 'add' ? 'text-good' : 'text-soft'}>{event.type}</td>
                   <td>
                     <Num title={`LP ${event.type}`} text={usd(event.usd)} ids={[event.receiptId]} />
                   </td>

@@ -77,14 +77,17 @@ export function ReceiptProvider({ children }: { children: ReactNode }) {
         ref={dialog}
         onClose={() => setShown(null)}
         onClick={(event) => event.target === dialog.current && dialog.current?.close()}
-        className="m-auto w-[min(720px,94vw)] max-h-[84vh] rounded-lg border border-line bg-panel p-0 text-ink backdrop:bg-black/60"
+        className="m-auto w-[min(720px,94vw)] max-h-[84vh] rounded-2xl border border-line bg-panel p-0 text-ink backdrop:bg-black/70"
       >
         {shown && (
           <div className="p-5">
             <div className="mb-3 flex items-start justify-between gap-4">
-              <h2 className="text-base font-semibold">{shown.title}</h2>
+              <div>
+                <p className="note mb-1">// receipt</p>
+                <h2 className="text-lg font-medium">{shown.title}</h2>
+              </div>
               <button
-                className="rounded border border-line px-2.5 py-1 text-soft hover:text-ink"
+                className="rounded-full border border-line px-4 py-1.5 text-soft hover:border-faint hover:text-ink"
                 onClick={() => dialog.current?.close()}
               >
                 Close
@@ -124,7 +127,7 @@ export function ReceiptCard({ receipt }: { receipt: Receipt }) {
     ['SHA-256', receipt.sha256],
   ];
   return (
-    <article className="rounded-md border border-line bg-bg p-3">
+    <article className="rounded-xl border border-line bg-bg p-4">
       <h3 className="num mb-2 break-all text-accent">
         {receipt.method} {receipt.endpoint}
       </h3>
@@ -206,11 +209,11 @@ export function SourceTag({ ids, derived }: { ids: string[]; derived?: boolean }
 }
 
 const CLASS_STYLE: Record<string, string> = {
-  COOLED_RUNNER: 'border-accent text-accent',
-  WATCH: 'border-line text-ink',
+  COOLED_RUNNER: 'border-accent bg-accent text-on-accent font-medium',
+  WATCH: 'border-line bg-raised text-ink',
   TOO_THIN: 'border-line text-faint',
-  FRENZY: 'border-bad/50 text-bad',
-  RISK_BLOCK: 'border-bad/50 text-bad',
+  FRENZY: 'border-warn/40 text-warn',
+  RISK_BLOCK: 'border-bad/40 text-bad',
   DATA_SUSPECT: 'border-line text-faint',
 };
 const CLASS_NAME: Record<string, string> = {
@@ -226,7 +229,7 @@ export const className = (value: string) => CLASS_NAME[value] ?? value;
 export function ClassTag({ value }: { value: string }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded border px-2 py-0.5 text-[12px] ${CLASS_STYLE[value] ?? 'border-line'}`}
+      className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] ${CLASS_STYLE[value] ?? 'border-line'}`}
     >
       {className(value)}
     </span>
@@ -245,14 +248,14 @@ export function Panel({
   pad?: boolean;
 }) {
   return (
-    <section className="min-w-0 rounded-lg border border-line bg-panel">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel">
       {title && (
-        <header className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3.5 pb-2">
-          <h2 className="font-semibold">{title}</h2>
+        <header className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3">
+          <h2 className="text-base font-medium">{title}</h2>
           {aside}
         </header>
       )}
-      <div className={pad ? 'px-4 pb-4' : 'pb-1'}>{children}</div>
+      <div className={pad ? 'px-5 pb-5' : 'pb-1'}>{children}</div>
     </section>
   );
 }
@@ -260,7 +263,7 @@ export function Panel({
 export function Notice({ children, tone = 'soft' }: { children: ReactNode; tone?: 'soft' | 'bad' }) {
   return (
     <div
-      className={`rounded-lg border px-4 py-3 ${tone === 'bad' ? 'border-bad/50 text-bad' : 'border-line text-soft'} bg-panel`}
+      className={`rounded-2xl border px-5 py-4 ${tone === 'bad' ? 'border-bad/50 text-bad' : 'border-line text-soft'} bg-panel`}
     >
       {children}
     </div>
@@ -282,6 +285,17 @@ export function Table({ head, children }: { head: ReactNode[]; children: ReactNo
         </thead>
         <tbody>{children}</tbody>
       </table>
+    </div>
+  );
+}
+
+/** Page heading in Syra's style: a code-comment caption, then a light display title. */
+export function PageHead({ note, title, children }: { note: string; title: ReactNode; children?: ReactNode }) {
+  return (
+    <div>
+      <p className="note mb-2">// {note}</p>
+      <h1 className="display text-3xl sm:text-4xl">{title}</h1>
+      {children && <div className="mt-3 max-w-[75ch] text-soft">{children}</div>}
     </div>
   );
 }

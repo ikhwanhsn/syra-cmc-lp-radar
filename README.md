@@ -6,6 +6,8 @@ A radar for DEX liquidity providers, built on the CoinMarketCap API. It finds po
 
 **Measured result:** Inconclusive: a 14-day replay of 60 tokens is too small to compare the classes (median next-24h drawdown: frenzy-like 29.5%, 10 samples, 9 tokens; cooled-like 16.3%, 16 samples, 3 tokens; we require 10 samples and 5 tokens each). Next-24h volume was 1.03x the prior day after frenzy-like moments and 0.86x after cooled-like ones (medians, same small samples). ([method and caveats](docs/findings.md))
 
+Created by [Syra](https://syraa.fun), Machine Money for Agents.
+
 It never places trades and never signs transactions. No LLM is in the decision path.
 
 ## Try it
@@ -190,3 +192,5 @@ On a public deployment the watchlist is shared by all visitors. Credit caps and 
 ## License
 
 MIT. Not financial advice.
+
+The MIT license covers the code. The Syra name and logo are not covered. The interface uses Commit Mono (OFL, bundled) and General Sans (loaded from Fontshare, with a system font fallback).

@@ -15,11 +15,11 @@ export function Pool({ address }: { address: string }) {
   return (
     <div className="grid gap-5">
       <div>
-        <a href="#/" className="text-[13px] text-soft hover:text-ink">
-          All pools
+        <a href="#/" className="note hover:text-ink">
+          // all pools
         </a>
-        <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold">{pool.name}</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <h1 className="display text-3xl sm:text-4xl">{pool.name}</h1>
           <ClassTag value={verdict.classification} />
           {score && (
             <span className="text-soft">
@@ -31,7 +31,7 @@ export function Pool({ address }: { address: string }) {
         <p className="mt-1 text-soft">{data.exit}</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-line bg-panel px-4 py-4 sm:grid-cols-4 lg:grid-cols-8">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl border border-line bg-panel px-5 py-5 sm:grid-cols-4 lg:grid-cols-8">
         {(
           [
             ['Price', pool.priceUsd],
@@ -45,15 +45,15 @@ export function Pool({ address }: { address: string }) {
           ] as const
         ).map(([name, metric]) => (
           <div key={name}>
-            <dt className="text-[12px] text-faint">{name}</dt>
+            <dt className="note">{name}</dt>
             <dd>
-              <M title={name} metric={metric} />
+              <M title={name} metric={metric} className="!text-[15px]" />
             </dd>
           </div>
         ))}
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel title="Hourly close" aside={<SourceTag ids={data.chartReceiptIds} />}>
           <PriceChart rows={data.chart as number[][]} bandBottom={plan.band.bottomUsd} bandTop={plan.band.topUsd} />
           <p className="mt-2 text-[13px] text-faint">
@@ -184,7 +184,7 @@ export function Pool({ address }: { address: string }) {
             {data.events.slice(0, 25).map((event) => (
               <tr key={event.id} className="border-b border-line/60 last:border-0">
                 <td className="num whitespace-nowrap text-soft">{utc(event.ts)}</td>
-                <td>{event.type}</td>
+                <td className={event.type === 'add' ? 'text-good' : 'text-soft'}>{event.type}</td>
                 <td>
                   <Num title={`LP ${event.type}`} text={usd(event.usd)} ids={[event.receiptId]} />
                 </td>
@@ -243,7 +243,7 @@ function WatchForm({
       setBusy(false);
     }
   };
-  const field = 'num w-full rounded border border-line bg-bg px-2.5 py-1.5';
+  const field = 'num w-full rounded-xl border border-line bg-bg px-3 py-2.5';
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <label className="text-[13px] text-soft">
@@ -254,7 +254,10 @@ function WatchForm({
         Band top (USD)
         <input className={field} inputMode="decimal" value={high} onChange={(event) => setHigh(event.target.value)} />
       </label>
-      <button disabled={busy} className="rounded bg-accent px-4 py-1.5 font-medium text-bg disabled:opacity-60">
+      <button
+        disabled={busy}
+        className="rounded-full bg-accent px-5 py-2.5 font-medium text-on-accent hover:bg-[#ff7240] disabled:opacity-60"
+      >
         {watched ? 'Update watch' : 'Watch pool'}
       </button>
       {message && (
@@ -288,7 +291,7 @@ function SyraPreview({ address }: { address: string }) {
       <p className="mb-3 text-soft">
         Asks Syra LP for a 0.1 SOL preview. This app cannot confirm, open or sign anything.
       </p>
-      <button onClick={() => void run()} className="rounded border border-line px-4 py-1.5 hover:border-accent">
+      <button onClick={() => void run()} className="rounded-full border border-line px-5 py-2.5 hover:border-accent">
         Preview in Syra LP
       </button>
       {result && (

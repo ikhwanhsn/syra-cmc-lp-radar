@@ -1,5 +1,5 @@
 import { request, useApi, type WatchData } from '../api';
-import { ClassTag, Notice, Panel, Table, short } from '../ui';
+import { ClassTag, Notice, PageHead, Panel, Table, short } from '../ui';
 import { AlertList, useLive } from './Live';
 
 export function Watchlist() {
@@ -13,14 +13,13 @@ export function Watchlist() {
     reload();
   };
   return (
-    <div className="grid gap-5">
-      <div>
-        <h1 className="text-xl font-semibold">Watchlist</h1>
-        <p className="text-soft">There are no accounts: everyone on this deployment shares this list.</p>
-      </div>
+    <div className="grid gap-6">
+      <PageHead note="shared_list" title="Watchlist">
+        There are no accounts: everyone on this deployment shares this list.
+      </PageHead>
       <Panel pad={false}>
         {data.entries.length === 0 ? (
-          <p className="px-4 py-5 text-soft">Empty. Open a pool from the Radar and choose Watch pool.</p>
+          <p className="px-5 py-5 text-soft">Empty. Open a pool from the Radar and choose Watch pool.</p>
         ) : (
           <Table head={['Pool', 'Class', 'Band bottom', 'Band top', '']}>
             {data.entries.map((entry) => (
@@ -41,7 +40,7 @@ export function Watchlist() {
                 <td className="num">{entry.bandBottom ?? 'none'}</td>
                 <td className="num">{entry.bandTop ?? 'none'}</td>
                 <td className="text-right">
-                  <button className="text-soft hover:text-ink" onClick={() => void remove(entry.pool)}>
+                  <button className="px-2 py-1 text-soft hover:text-ink" onClick={() => void remove(entry.pool)}>
                     Remove
                   </button>
                 </td>

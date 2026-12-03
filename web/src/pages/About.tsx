@@ -1,5 +1,5 @@
 import { useApi, type MethodData } from '../api';
-import { ClassTag, Notice, Panel, Table } from '../ui';
+import { ClassTag, Notice, PageHead, Panel, Table } from '../ui';
 
 export function About() {
   const { data, error } = useApi<MethodData>('/api/method');
@@ -24,13 +24,10 @@ export function About() {
     ['WATCH', 'Everything else, including pools with missing inputs.'],
   ];
   return (
-    <div className="grid gap-5">
-      <div>
-        <h1 className="text-xl font-semibold">Method</h1>
-        <p className="max-w-[75ch] text-soft">
-          {data.source} Rules are fixed and deterministic. First match wins, in this order.
-        </p>
-      </div>
+    <div className="grid gap-6">
+      <PageHead note="rules.ts" title="Method">
+        {data.source} Rules are fixed and deterministic. First match wins, in this order.
+      </PageHead>
       <Panel pad={false}>
         <Table head={['Class', 'Rule']}>
           {rules.map(([name, text]) => (

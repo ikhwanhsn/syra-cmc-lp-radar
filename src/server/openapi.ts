@@ -53,6 +53,7 @@ export function openapi(baseUrl: string) {
     info: {
       title: 'Syra LP Radar',
       version: '0.1.0',
+      contact: { name: 'Syra', url: 'https://syraa.fun' },
       description:
         'Derived LP scores, flags and plans on CoinMarketCap data. No raw CMC passthrough. Not financial advice.',
     },

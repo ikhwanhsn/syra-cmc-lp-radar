@@ -76,21 +76,28 @@ export function PriceChart({
           </g>
         ))}
         {bandBottom !== null && bandTop !== null && (
-          <g>
-            <rect
-              x={pad.left}
-              width={width - pad.left - pad.right}
-              y={y(bandTop)}
-              height={Math.max(0, y(bandBottom) - y(bandTop))}
-              fill="var(--color-accent)"
-              opacity="0.07"
-            />
-            <text x={pad.left + 8} y={y(bandBottom) - 6} fill="var(--color-soft)" fontSize="11">
-              reference band, bottom
-            </text>
-          </g>
+          <rect
+            x={pad.left}
+            width={width - pad.left - pad.right}
+            y={y(bandTop)}
+            height={Math.max(0, y(bandBottom) - y(bandTop))}
+            fill="var(--color-accent)"
+            opacity="0.07"
+          />
         )}
         <path d={path} fill="none" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round" />
+        {bandBottom !== null && bandTop !== null && (
+          <text
+            x={width - pad.right - 8}
+            y={y(bandBottom) + 15}
+            textAnchor="end"
+            fill="var(--color-soft)"
+            fontSize="11"
+            fontFamily="var(--font-mono)"
+          >
+            reference band, bottom
+          </text>
+        )}
         {[rows[0], rows[Math.floor(rows.length / 2)], rows.at(-1)].map((row, index) => (
           <text
             key={index}

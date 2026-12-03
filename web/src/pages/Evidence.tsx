@@ -1,5 +1,5 @@
 import { useApi, type EvidenceData } from '../api';
-import { Notice, Num, Panel, Table, registerReceipts, utc } from '../ui';
+import { Notice, PageHead, Num, Panel, Table, registerReceipts, utc } from '../ui';
 
 export function Evidence() {
   const { data, error } = useApi<EvidenceData>('/api/evidence', 10_000);
@@ -23,22 +23,21 @@ export function Evidence() {
           ['Keyless credit_count (not billed)', String(u.keylessReported)],
         ];
   return (
-    <div className="grid gap-5">
-      <div>
-        <h1 className="text-xl font-semibold">Evidence</h1>
-        <p className="text-soft">The last 200 CMC calls this server made. {data.label}</p>
-      </div>
-      <dl className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-panel px-4 py-4 lg:grid-cols-4">
+    <div className="grid gap-6">
+      <PageHead note="receipts" title="Evidence">
+        The last 200 CMC calls this server made. {data.label}
+      </PageHead>
+      <dl className="grid grid-cols-2 gap-5 rounded-2xl border border-line bg-panel px-5 py-5 lg:grid-cols-4">
         {stats.map(([name, value]) => (
           <div key={name}>
-            <dt className="text-[12px] text-faint">{name}</dt>
-            <dd className="num">{value}</dd>
+            <dt className="note">{name}</dt>
+            <dd className="num mt-1 !text-lg">{value}</dd>
           </div>
         ))}
       </dl>
       <Panel pad={false}>
         {data.receipts.length === 0 ? (
-          <p className="px-4 py-5 text-soft">No calls yet.</p>
+          <p className="px-5 py-5 text-soft">No calls yet.</p>
         ) : (
           <Table head={['Receipt', 'Fetched', 'Endpoint', 'HTTP', 'Credits', 'ms', 'Source']}>
             {data.receipts.map((receipt) => (

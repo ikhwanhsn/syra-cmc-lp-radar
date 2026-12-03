@@ -214,6 +214,8 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
         '',
         'LP pool radar on CoinMarketCap data. Deterministic heuristics with a receipt for every number. Not financial advice.',
         '',
+        'Created by Syra (https://syraa.fun).',
+        '',
         `REST: ${baseUrl()}/openapi.json`,
         `MCP (streamable HTTP): ${baseUrl()}/mcp`,
         '',

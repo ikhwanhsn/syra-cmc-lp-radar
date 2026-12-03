@@ -1,18 +1,22 @@
 @import 'tailwindcss';
+@import '@fontsource/commit-mono/latin-400.css';
 
 @theme {
-  --color-bg: #101317;
-  --color-panel: #171b21;
-  --color-raised: #1f252d;
-  --color-line: #2a313b;
-  --color-ink: #e8ebef;
-  --color-soft: #a9b1bc;
-  --color-faint: #7f8896;
-  --color-accent: #e0b04c;
-  --color-good: #52b788;
-  --color-bad: #e5736b;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  /* Syra's palette: warm obsidian, bone, one flare accent. */
+  --color-bg: #0e0d0c;
+  --color-panel: #141311;
+  --color-raised: #1c1a17;
+  --color-line: #2a2723;
+  --color-ink: #ece8df;
+  --color-soft: #b3aea3;
+  --color-faint: #8e8a80;
+  --color-accent: #ff5a1f;
+  --color-on-accent: #131210;
+  --color-good: #5fd38a;
+  --color-warn: #e3b341;
+  --color-bad: #f2667f;
+  --font-sans: 'General Sans', 'Space Grotesk', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Commit Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
@@ -21,6 +25,12 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 :focus-visible {
@@ -34,13 +44,77 @@ body {
   font-size: 13px;
 }
 
+/* Syra's code-comment caption. */
+.note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-faint);
+}
+
+.display {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.display em {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  .dither {
+    background-image: none !important;
+  }
+}
+
+/* Dithered pixels, Syra's background texture. Decoration only. */
+.dither {
+  background-image:
+    radial-gradient(circle at 78% 30%, transparent 0, var(--color-bg) 62%),
+    conic-gradient(#2b2824 25%, transparent 0 50%, #1f1d1a 0 75%, transparent 0);
+  background-size:
+    100% 100%,
+    12px 12px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-good);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  a,
+  button,
+  tr {
+    transition:
+      color 120ms ease,
+      background-color 120ms ease,
+      border-color 120ms ease,
+      opacity 120ms ease;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 button:not(:disabled),
 [role='button'] {
   cursor: pointer;
 }
 
 th {
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-weight: 400;
   color: var(--color-faint);
   text-align: left;
   font-size: 12px;
@@ -49,5 +123,15 @@ th {
 
 th,
 td {
-  padding: 9px 12px;
+  padding: 11px 12px;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 20px;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 20px;
 }
