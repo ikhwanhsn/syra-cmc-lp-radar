@@ -1,9 +1,9 @@
-# Use a paid instance: free ones sleep, which drops the live feed and adds a cold start.
+# Free instances sleep when idle: the live feed stops, and waking adds a cold start and a new scan. Use starter to avoid that.
 services:
   - type: web
     name: syra-lp-radar
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: pnpm i --frozen-lockfile && pnpm build
     startCommand: node dist/server/index.js
     healthCheckPath: /api/health

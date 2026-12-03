@@ -27,4 +27,4 @@
 
 ## Deployment
 
-The process is stateful (stream, timers, SSE), so use a long-running server. `render.yaml` is included; a paid instance avoids sleep. Serverless hosts such as Vercel could only serve the recorded or polling views and are not supported. `data/` holds the usage counter and watchlist; without a disk they reset on deploy, including the daily credit counter.
+The process is stateful (stream, timers, SSE), so use a long-running server. `render.yaml` uses the free plan, which sleeps when idle and rescans on waking; a paid instance avoids that. Serverless hosts such as Vercel could only serve the recorded or polling views and are not supported. `data/` holds the usage counter and watchlist; without a disk they reset on each deploy, restart or wake, including the daily credit counter.
