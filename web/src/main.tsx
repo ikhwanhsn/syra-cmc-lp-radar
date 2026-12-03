@@ -69,7 +69,7 @@ function Banner({ usage }: { usage: UsageData | null }) {
   if (usage.blocked.length) {
     return (
       <p className="border-b border-line bg-raised px-5 py-2 text-center text-[13px] text-soft">
-        This CMC plan does not include: {usage.blocked.map((item) => item.endpoint).join(', ')}. Running without them.
+        CMC refused: {usage.blocked.map((item) => `${item.endpoint} (${item.reason})`).join(', ')}. Running without.
       </p>
     );
   }

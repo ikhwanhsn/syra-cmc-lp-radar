@@ -11,7 +11,7 @@ It never places trades and never signs transactions. No LLM is in the decision p
 ## Try it
 
 - Demo video (90 s): {{DEMO_VIDEO_URL}}
-- Live: {{LIVE_URL}}
+- Live: https://syra-lp-radar-5ep4.onrender.com
 
 Offline, no key, on recorded CMC responses:
 
