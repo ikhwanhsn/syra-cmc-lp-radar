@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+data/
+.env*
+!.env.example
+docs/evidence/raw-private/
+*.log
+.DS_Store

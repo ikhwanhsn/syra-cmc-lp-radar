@@ -1,0 +1,20 @@
+# Use a paid instance: free ones sleep, which drops the live feed and adds a cold start.
+services:
+  - type: web
+    name: syra-lp-radar
+    runtime: node
+    plan: starter
+    buildCommand: pnpm i --frozen-lockfile && pnpm build
+    startCommand: node dist/server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: CMC_PRO_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CMC_DAILY_CREDIT_CAP
+        value: 15000
+      - key: CMC_WS_DAILY_CREDIT_CAP
+        value: 8000

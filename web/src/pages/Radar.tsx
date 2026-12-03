@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { useApi, type RadarData, type RegimeData, type RepeatData } from '../api';
+import { ClassTag, className, M, Notice, Num, Panel, Table, ago, registerReceipts, short, usd } from '../ui';
+
+const FILTERS = ['ALL', 'COOLED_RUNNER', 'WATCH', 'TOO_THIN', 'FRENZY', 'RISK_BLOCK', 'DATA_SUSPECT'] as const;
+const DIM = new Set(['FRENZY', 'RISK_BLOCK', 'DATA_SUSPECT', 'TOO_THIN']);
+
+export function Radar() {
+  const { data, error } = useApi<RadarData>('/api/radar?limit=300', 5_000);
+  const { data: regime } = useApi<RegimeData>('/api/regime', 120_000);
+  const { data: repeat } = useApi<RepeatData>('/api/repeat-lps', 30_000);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('ALL');
+  registerReceipts(data?.receipts);
+  registerReceipts(regime?.receipts);
+  registerReceipts(repeat?.receipts);
+
+  if (error && !data) return <Notice tone="bad">Could not load the radar: {error}</Notice>;
+  if (!data) return <Notice>Loading the radar…</Notice>;
+
+  const p = data.progress;
+  const progress = p.running ? `${p.step}${p.total ? `, ${p.done} of ${p.total} tokens` : ''}` : null;
+  if (!data.ready) {
+    return (
+      <Notice tone={p.error ? 'bad' : 'soft'}>
+        <p className="text-ink">{p.error ? `The scan failed: ${p.error}` : 'The first scan is running.'}</p>
+        <p>{progress ?? 'Starting'}. Keyless calls share an IP rate pool, so a keyless scan takes a few minutes.</p>
+      </Notice>
+    );
+  }
+
+  // Suspect rows are noise by default; their filter shows them.
+  const rows = data.rows.filter((row) =>
+    filter === 'ALL' ? row.verdict.classification !== 'DATA_SUSPECT' : row.verdict.classification === filter,
+  );
+  return (
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Meteora DLMM pools</h1>
+          <p className="max-w-[70ch] text-soft">
+            Pools that ran, cooled off and still trade rank first. Frenzies and risky tokens are dimmed. Select any
+            number to see the CMC call behind it.
+          </p>
+        </div>
+        <p className="text-[13px] text-faint">
+          {progress ??
+            (data.mode === 'recorded'
+              ? `Recorded ${data.finishedAt.slice(0, 16).replace('T', ' ')} UTC`
+              : `Scanned ${ago(data.finishedAt)}`)}
+          . {data.stats.fetched} pools read, {data.rows.filter((row) => row.enrichment).length} checked,{' '}
+          {data.notEnriched} not checked (shortlist limit).
+        </p>
+      </div>
+
+      {regime && (
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-lg border border-line bg-panel px-4 py-3">
+          <span>
+            Market regime{' '}
+            <strong
+              className={regime.regime === 'RISK_OFF' ? 'text-bad' : regime.regime === 'RISK_ON' ? 'text-good' : ''}
+            >
+              {regime.regime.replace('_', ' ').toLowerCase()}
+            </strong>
+          </span>
+          {regime.inputs.map((input) => (
+            <span key={input.name} className="text-soft">
+              {input.name} <M title={input.name} metric={input.metric} className="text-ink" />
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by class">
+        {FILTERS.map((value) => (
+          <button
+            key={value}
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+            className={`rounded border px-3 py-1 text-[13px] ${filter === value ? 'border-accent text-ink' : 'border-line text-soft hover:text-ink'}`}
+          >
+            {value === 'ALL' ? 'All' : className(value)}{' '}
+            <span className="num text-[12px] text-faint">
+              {value === 'ALL' ? data.rows.length - (data.counts.DATA_SUSPECT ?? 0) : (data.counts[value] ?? 0)}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <Panel pad={false}>
+        {rows.length === 0 ? (
+          <p className="px-4 py-6 text-soft">
+            No pools in this class right now.
+            {filter === 'COOLED_RUNNER' &&
+              ' The rules are strict, and most scans find few or none. Look at Watch for the closest ones.'}
+          </p>
+        ) : (
+          <Table
+            head={[
+              'Pool',
+              'Class',
+              'Score',
+              'Liquidity',
+              'Turnover',
+              'Age',
+              'Hourly vol',
+              'Below high',
+              '24h',
+              'LP net flow',
+              'Repeat LPs',
+              'Security',
+            ]}
+          >
+            {rows.map((row) => {
+              const { pool, enrichment: e, verdict, score } = row;
+              return (
+                <tr
+                  key={pool.address}
+                  className={`border-b border-line/60 last:border-0 hover:bg-raised ${DIM.has(verdict.classification) ? 'opacity-55 hover:opacity-100 focus-within:opacity-100' : ''}`}
+                >
+                  <td className="whitespace-nowrap">
+                    <a href={`#/pool/${pool.address}`} className="font-medium hover:text-accent">
+                      {pool.name}
+                    </a>
+                    <div className="num text-[12px] text-faint">{short(pool.address)}</div>
+                  </td>
+                  <td title={verdict.reasons.join('\n')}>
+                    <ClassTag value={verdict.classification} />
+                  </td>
+                  <td>
+                    {score ? (
+                      <Num
+                        title="Score, 0 to 100"
+                        text={score.total.toFixed(1)}
+                        ids={[...pool.receiptIds, ...(e?.hourlyVol.receiptIds ?? []), ...(e?.flow?.receiptIds ?? [])]}
+                        label="DERIVED"
+                      />
+                    ) : (
+                      <span className="text-faint">none</span>
+                    )}
+                  </td>
+                  <td>
+                    <M title="Liquidity" metric={pool.liquidity} />
+                  </td>
+                  <td>
+                    <M title="Turnover" metric={pool.turnover} />
+                  </td>
+                  <td>
+                    <M title="Pool age" metric={e?.ageHours} />
+                  </td>
+                  <td>
+                    <M title="Hourly volatility, 48h" metric={e?.hourlyVol} />
+                  </td>
+                  <td>
+                    <M title="Below 14-day high" metric={e?.drawdown} />
+                  </td>
+                  <td>
+                    <M
+                      title="24h price change"
+                      metric={pool.change24h.value === null ? e?.change24h : pool.change24h}
+                    />
+                  </td>
+                  <td>
+                    {e?.flow ? (
+                      <>
+                        <Num
+                          title="LP net flow (adds minus removes)"
+                          text={usd(e.flow.netUsd)}
+                          ids={e.flow.receiptIds}
+                          label="DERIVED"
+                        />
+                        <div className="text-[12px] text-faint">
+                          {e.flow.complete ? '24h' : `last ${e.flow.coverageHours.toFixed(1)}h`}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="text-faint">n/a</span>
+                    )}
+                  </td>
+                  <td>
+                    {e?.repeat ? (
+                      <Num
+                        title="Repeat LPs present"
+                        text={String(e.repeat.present)}
+                        ids={e.flow?.receiptIds ?? []}
+                        label="DERIVED"
+                      />
+                    ) : (
+                      <span className="text-faint">n/a</span>
+                    )}
+                  </td>
+                  <td>
+                    <Num
+                      title="CMC security level"
+                      text={e?.security.level ?? 'n/a'}
+                      ids={e?.security.receiptIds ?? []}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+        )}
+      </Panel>
+
+      <Panel
+        title="Repeat LPs in this scan"
+        aside={<span className="text-[13px] text-faint">{repeat?.repeatLps.length ?? 0} wallets</span>}
+      >
+        <p className="mb-3 max-w-[80ch] text-soft">{repeat?.definition}</p>
+        {repeat && repeat.repeatLps.length > 0 && (
+          <Table head={['Wallet', 'Tokens', 'Adds', 'Removes', 'Net', 'Where']}>
+            {repeat.repeatLps.slice(0, 12).map((lp) => (
+              <tr key={lp.wallet} className="border-b border-line/60 last:border-0">
+                <td className="num" title={lp.wallet}>
+                  {lp.label}
+                </td>
+                <td>
+                  <Num
+                    title="Tokens this wallet added to"
+                    text={String(lp.tokenCount)}
+                    ids={lp.receiptIds}
+                    label="DERIVED"
+                  />
+                </td>
+                <td className="num">{lp.adds}</td>
+                <td className="num">{lp.removes}</td>
+                <td>
+                  <Num title="Net liquidity added" text={usd(lp.netUsd)} ids={lp.receiptIds} label="DERIVED" />
+                </td>
+                <td className="text-soft">{lp.tokens.map((token) => token.symbol).join(', ')}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Panel>
+    </div>
+  );
+}

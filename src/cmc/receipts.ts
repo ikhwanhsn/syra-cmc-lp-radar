@@ -1,0 +1,88 @@
+import { createHash } from 'node:crypto';
+
+export type CacheLabel = 'live' | 'recorded' | `cached:${number}`;
+
+export interface CmcStatus {
+  timestamp: string | null;
+  error_code: string;
+  error_message: string | null;
+  elapsed: number | null;
+  credit_count: number;
+}
+
+/** Proof of one upstream call. Derived numbers carry the ids of the receipts behind them. */
+export interface Receipt {
+  id: string;
+  endpoint: string;
+  method: 'GET' | 'POST' | 'WS';
+  params: Record<string, unknown>;
+  mode: 'keyed' | 'keyless' | 'ws' | 'x402' | 'non-cmc';
+  httpStatus: number;
+  cmcStatus: CmcStatus | null;
+  fetchedAt: string;
+  latencyMs: number;
+  cache: CacheLabel;
+  sha256: string;
+  excerpt: string;
+}
+
+export const EXCERPT_LIMIT = 600;
+
+export function sha256(text: string): string {
+  return createHash('sha256').update(text).digest('hex');
+}
+
+/** Removes a secret from any text before it can reach a receipt, a log line or a file. */
+export function redact(text: string, secrets: readonly (string | undefined)[]): string {
+  let out = text;
+  for (const secret of secrets) {
+    if (secret && secret.length >= 8) out = out.split(secret).join('[REDACTED]');
+  }
+  return out;
+}
+
+/** REST and WebSocket receipts are kept apart so a busy stream cannot evict scan evidence. */
+export class ReceiptStore {
+  private readonly rest = new Map<string, Receipt>();
+  private readonly stream = new Map<string, Receipt>();
+  private counter = 0;
+
+  constructor(
+    private readonly restLimit = 4000,
+    private readonly streamLimit = 500,
+  ) {}
+
+  nextId(): string {
+    this.counter += 1;
+    return `r${this.counter.toString(36).padStart(4, '0')}`;
+  }
+
+  add(receipt: Receipt): Receipt {
+    const [map, limit] = receipt.mode === 'ws' ? [this.stream, this.streamLimit] : [this.rest, this.restLimit];
+    map.set(receipt.id, receipt);
+    if (map.size > limit) {
+      const oldest = map.keys().next().value;
+      if (oldest !== undefined) map.delete(oldest);
+    }
+    return receipt;
+  }
+
+  get(id: string): Receipt | undefined {
+    return this.rest.get(id) ?? this.stream.get(id);
+  }
+
+  pick(ids: Iterable<string>): Receipt[] {
+    const out: Receipt[] = [];
+    for (const id of new Set(ids)) {
+      const receipt = this.get(id);
+      if (receipt) out.push(receipt);
+    }
+    return out;
+  }
+
+  latest(limit: number): Receipt[] {
+    return [...this.rest.values(), ...this.stream.values()]
+      .sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt) || b.id.localeCompare(a.id))
+      .slice(0, limit);
+  }
+}

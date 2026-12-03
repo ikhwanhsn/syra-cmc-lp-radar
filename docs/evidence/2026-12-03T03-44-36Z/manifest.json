@@ -1,0 +1,1285 @@
+{
+ "recordedAt": "2026-12-03T03:53:07.346Z",
+ "mode": "keyless",
+ "shortlist": 24,
+ "entries": [
+  {
+   "key": "GET /v1/dex/platform/list?",
+   "file": "calls/001-v1-dex-platform-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:44:36.583Z",
+   "latencyMs": 353,
+   "sha256": "06dc9eb65dccc59838cb61929c038993349693a104f5bf25012d8d670699c6be",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v4/dex/spot-pairs/latest?dex_slug=meteora-dlmm&limit=100&liquidity_min=20000&network_slug=solana&sort=volume_24h&sort_dir=desc&volume_24h_min=50000",
+   "file": "calls/002-v4-dex-spot-pairs-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:44:39.943Z",
+   "latencyMs": 1512,
+   "sha256": "c33b7fd1408c509d603b3cf2ec34f1edce9b80766120ce6d083a88de542c0d47",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v4/dex/spot-pairs/latest?dex_slug=meteora-dlmm&limit=100&liquidity_min=20000&network_slug=solana&scroll_id=MTAw&sort=volume_24h&sort_dir=desc&volume_24h_min=50000",
+   "file": "calls/003-v4-dex-spot-pairs-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:44:42.458Z",
+   "latencyMs": 1826,
+   "sha256": "fedb37fdda8eda0a1640797bc8f79f6a4a687bcba07209eaad0a9b7d3c5d459a",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v4/dex/spot-pairs/latest?dex_slug=meteora-dlmm&limit=100&liquidity_min=20000&network_slug=solana&scroll_id=MjAw&sort=volume_24h&sort_dir=desc&volume_24h_min=50000",
+   "file": "calls/004-v4-dex-spot-pairs-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:44:43.290Z",
+   "latencyMs": 457,
+   "sha256": "4a59c47d110f95a99a9966ffbceb8e367935c430e26d36bc64c1b7f8f2aae2a1",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR&platformName=solana",
+   "file": "calls/005-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:02.315Z",
+   "latencyMs": 487,
+   "sha256": "174e4557e27699e251e7c416725cee24964e7174b5bb6334a4d5c644bc9311fa",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR",
+   "file": "calls/006-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:04.451Z",
+   "latencyMs": 422,
+   "sha256": "8b531ef6296798d335e0a4b78446da1cd7fe99e9e3c5927e1ad5509a3b8d3260",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&platform=solana&size=100",
+   "file": "calls/007-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:06.717Z",
+   "latencyMs": 487,
+   "sha256": "086cf858ae398a2ffc62258e3dde5bc3b25da794d3bcd3dab46879f0bd6133d7",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/008-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:09.308Z",
+   "latencyMs": 877,
+   "sha256": "8cbb39753aa87b72a60ca90061c76f192f49c3a0888b07205267eb4c6ff8bf51",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/009-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:11.637Z",
+   "latencyMs": 1005,
+   "sha256": "0ea320033cfcc53e4f0ed5eb335001e455f8bff7b5e9214fa8a9abaa8de88682",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&platformName=solana",
+   "file": "calls/010-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:13.762Z",
+   "latencyMs": 929,
+   "sha256": "d0b9825a24ecb00de7abd7781c87ddf2cc6466431e958f22514aae86f21df197",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+   "file": "calls/011-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:15.525Z",
+   "latencyMs": 490,
+   "sha256": "6e7b7515da8f2a12504580469e25ed92f83c59be16fcdd035f48bfe177657daa",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump&platform=solana&size=100",
+   "file": "calls/012-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:18.184Z",
+   "latencyMs": 948,
+   "sha256": "6ebb63b64babf930390c51a906dba9362191c9a86376252c543db442c3070316",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/013-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:20.883Z",
+   "latencyMs": 1446,
+   "sha256": "de399a4bda018e3560a9f2d82718e1c9f2753ce839a53a91aadc25e84365759f",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/014-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:45:22.669Z",
+   "latencyMs": 1030,
+   "sha256": "6d5df160134ca237c412b3eb41af85f3f27f21cfa2d9999b8de2ccf142ca434d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr&platform=solana&size=100",
+   "file": "calls/015-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:03.886Z",
+   "latencyMs": 835,
+   "sha256": "f2799d5d94a1dff16ca8875fc3be7805a0adad56701f76e8b467d97c12c47984",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/016-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:06.006Z",
+   "latencyMs": 754,
+   "sha256": "270ba14e36a2ed9092b634d0bf6da5eeb697d31dfe1faa6b6ef203b0a593a170",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/017-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:07.986Z",
+   "latencyMs": 532,
+   "sha256": "92d9cde9ea5fd24b194bef08b00b6bc273e972986b7f3b6fd4841d5d0f6464b0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr&platformName=solana",
+   "file": "calls/018-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:10.094Z",
+   "latencyMs": 438,
+   "sha256": "b1f0240ccb8177fe2264a353c389dc6f99fc25c7ad3fc045859c0869f170a2d9",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "file": "calls/019-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:12.858Z",
+   "latencyMs": 1001,
+   "sha256": "6ea2be97981163681521fccf8666398effddf3b3ecb0e744fc0254fd930740cc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR&platform=solana&size=100",
+   "file": "calls/020-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:15.100Z",
+   "latencyMs": 1043,
+   "sha256": "5f2451cd04998014c20ddaf97aaaebcdd3f322410162696fe5cc7bcc137c82ee",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/021-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:17.196Z",
+   "latencyMs": 938,
+   "sha256": "b222252e414ffa3009ed80f239a088f92629ffe30414cd2aca31d1c0a6179643",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/022-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:19.837Z",
+   "latencyMs": 1379,
+   "sha256": "c1633ec02d2ec4ef6649711fb20321ab28f395148ac30aca0a43382e2b363168",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&lastId=AVd6RTNPVFl5Tmpnek5qSXdNREFzTkRjMk9ERTVORE00TERFMU5Dd3pNRGd3TkRBc05UVTRNelk1TXpFeE5qVmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/023-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:21.676Z",
+   "latencyMs": 1017,
+   "sha256": "41c22a6b2c3317601b26bfabd0298fee1a9e496d3ad10297d785549ae9469e57",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump&lastId=AVd6RTNPVFl5TlRJeU5UZ3dNREFzTkRjMk56UTBOREl4TERFek1pd3lOalF3TWpNc01qRTBOemN4T0Rjd05qSmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/024-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:23.887Z",
+   "latencyMs": 1027,
+   "sha256": "d351d7159cc7cb84a722df417c3a498ffc64508944ec4c0b7c837e5b69ca2aab",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump&platformName=solana",
+   "file": "calls/025-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:25.584Z",
+   "latencyMs": 523,
+   "sha256": "d054ef8a7198457b61a35b62d2240f2967aae9cf3adfd4eeea432f0b8dfdc1af",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+   "file": "calls/026-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:27.712Z",
+   "latencyMs": 450,
+   "sha256": "efa61a3a9650582c95fce2f7c35c25060220147342b4a6088398fa019838ce34",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump&platform=solana&size=100",
+   "file": "calls/027-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:30.011Z",
+   "latencyMs": 548,
+   "sha256": "956013ddb7cb3a79653b453bc348fd2684990bbcb18d0c40fd0c5de6bb6f94f3",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/028-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:32.502Z",
+   "latencyMs": 839,
+   "sha256": "4709cac19dcfdcf69c4ce53bea4a7c7702287dc293290f95ee1284a2fc51a4ac",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/029-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:34.513Z",
+   "latencyMs": 648,
+   "sha256": "6b4d53e8d983d9517afe20650cb3c6214d49dbb9dc7e5c08393cc324ae8e44a4",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump&platformName=solana",
+   "file": "calls/030-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:36.498Z",
+   "latencyMs": 432,
+   "sha256": "e80acf54702a9bb2eba6a8a0209e20f745db12dae0e551e83b26c40115ad4fbc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump",
+   "file": "calls/031-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:38.735Z",
+   "latencyMs": 468,
+   "sha256": "40691fcfd40a441a5404e9db85cdd933afd1a419cbf88afb81e4ed10f0ef92f0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr&lastId=AVd6RTNPVFl5TkRrMU1UTXdNREFzTkRjMk56TXhOak01TERFMk5Dd3pNamd3TWpNc05qUTBNalk0T1RnNE5qTmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/032-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:41.119Z",
+   "latencyMs": 652,
+   "sha256": "56fa65056d0f3fba02f25346b6b4dadce4b43c9300cc3fd7f2b42d2540de8c0d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=6aPXErchjfESVWejxNu4JWM4xdzCMSwooXtgZDrR4rtR&lastId=AVd6RTNPVFl5TmpnNE9EVXdNREFzTkRjMk9ESXhPRFl4TERFd015d3lNRFl3TWpBc01UY3hPREl6TlRNek9UaGQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/033-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:46:44.047Z",
+   "latencyMs": 1378,
+   "sha256": "4b1ac3ffd6423884b10825026b2847f54bbc7630a9c3b4a6fcee55ad4d7cad7c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump&platformName=solana",
+   "file": "calls/034-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:02.053Z",
+   "latencyMs": 672,
+   "sha256": "565947b7b08732a2e62fb22bb33cea8d7f0ce1c4174619c18d16dd3c354e9eda",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump",
+   "file": "calls/035-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:04.083Z",
+   "latencyMs": 500,
+   "sha256": "24c1dfead0dde766303d330c12be2af6271e819de65a426c28d68f72e9fef035",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM&platform=solana&size=100",
+   "file": "calls/036-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:06.265Z",
+   "latencyMs": 481,
+   "sha256": "38d0c2faf4ac142e996e65d952580739e571f2d85cd89719c7047d188a3b5891",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/037-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:08.589Z",
+   "latencyMs": 603,
+   "sha256": "a6102d43365ace13f64d874377f6cd572bfb3f515b53b443dbc1e67dafc24857",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/038-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:11.504Z",
+   "latencyMs": 1316,
+   "sha256": "3987bcd700bd218735c1489cd6f0e5105ecba81f5b5f7a591a975381a52d5355",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM&platformName=solana",
+   "file": "calls/039-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:13.314Z",
+   "latencyMs": 925,
+   "sha256": "26782392beba1466067893c3e86700509f49956364ab73a6ffd14d9c46c0fc2c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "file": "calls/040-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:15.521Z",
+   "latencyMs": 931,
+   "sha256": "0b40ce6479a247bed6eb9aaf86903e601f1e07c1c99d2eebd7aecb9b4c227f6b",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump&lastId=AVd6RTNPVFl5TlRjME9EY3dNREFzTkRjMk56WTROelU1TERJM0xEVTBNRFl3TERFd016QTRNVFkwTnpneU0xMD0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/041-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:17.840Z",
+   "latencyMs": 1049,
+   "sha256": "fcb5e07115268b7528a76f7dfc29d35a4f106542a5b575cc11be0014ee974af0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&platform=solana&size=100",
+   "file": "calls/042-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:20.108Z",
+   "latencyMs": 1115,
+   "sha256": "05dfba84926e9837529886d2404c18744e9ab5853beac845b0012cf96a11506e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/043-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:22.083Z",
+   "latencyMs": 888,
+   "sha256": "fabebd084c0266a8fb402b7201517c8b247a542d2f17aabcb3b05626e68ea30f",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/044-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:24.386Z",
+   "latencyMs": 991,
+   "sha256": "299125bdf6a2f91b9aaf0db2a6a7de8d4174958faf6868e532cd325ce06df0c2",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&platformName=solana",
+   "file": "calls/045-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:26.490Z",
+   "latencyMs": 885,
+   "sha256": "b6e67f542d99cebaa5522a6951043dcf55826b7b0b7f29f91bad39ad2b397941",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring",
+   "file": "calls/046-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:28.733Z",
+   "latencyMs": 927,
+   "sha256": "75d7f47c8958589b7c299824d04ee62305b0d2dde87011a37a32fcb1069b8adf",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk&platform=solana&size=100",
+   "file": "calls/047-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:30.983Z",
+   "latencyMs": 975,
+   "sha256": "a457e8235d5ec6b70bf8068c9799d31b59dda12b58caf0b87a1ca0ed9aa54a39",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/048-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:33.624Z",
+   "latencyMs": 1416,
+   "sha256": "99961b0403b881c7dae453daa4a7847a9faa4554127ccc4edcedbc434d69f73d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/049-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:34.964Z",
+   "latencyMs": 555,
+   "sha256": "ea17aa2b2baf692322a404bf31c6f57847d821d60c75229cf8b5bd0bd6206a3b",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk&platformName=solana",
+   "file": "calls/050-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:37.519Z",
+   "latencyMs": 909,
+   "sha256": "40184c7d29d8b333029d81d2a1403a7a3e0370e4de8fa7465296530ffb8e62b1",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+   "file": "calls/051-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:39.258Z",
+   "latencyMs": 447,
+   "sha256": "a724d5e62e07bc5be6c6072f75754ca6bdec28fbc4431d733591ed057f1e064a",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump&platform=solana&size=100",
+   "file": "calls/052-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:41.573Z",
+   "latencyMs": 560,
+   "sha256": "7e0af473b8472156f6bcb4bb355bc62e6ce123d0ffb7e7a9ab0ba8809f5208c9",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/053-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:44.549Z",
+   "latencyMs": 1335,
+   "sha256": "1872613f8da1c498dbf2fae05629088ac5c1168d84b85d8516e93aaa4f8b15f0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/054-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:47:46.453Z",
+   "latencyMs": 1038,
+   "sha256": "5850ed9d94eaf609f3c08cd5d007d33ddc8429bf1ff92fb3c221a2d1d88b19ec",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/055-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:04.828Z",
+   "latencyMs": 584,
+   "sha256": "c845101f35686de6e5c5649ad9f5bf93a61b4fb4b899dfa4dae97dd61f043274",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP&platformName=solana",
+   "file": "calls/056-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:06.882Z",
+   "latencyMs": 437,
+   "sha256": "1ad224c010762bdd6389f81bd8a4fb37cc0eff9f01544570b8da0a1da1cf3c9c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+   "file": "calls/057-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:09.566Z",
+   "latencyMs": 920,
+   "sha256": "7863d30ca7dcfecf981a35b10c7123128bf92b0913c2338bc2bec1e9437dc356",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&lastId=AVd6RTNPVFl5TlRrM05EY3dNREFzTkRjMk56YzVNek14TERFM055d3pOVFF3TmpBc05qQXhNekU1TmpZMU5qSmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/058-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:11.492Z",
+   "latencyMs": 645,
+   "sha256": "226b50563b812ddfebedcace2037e5f856c4370bce7d410ed6714fcf5456a58d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk&lastId=AVd6RTNPVFl5TkRRd01UQXdNREFzTkRjMk56QTJNRGd6TERNd0xEWXdNRFF3TERFeE1UWTNNVFU1TnpJeE1sMD0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/059-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:14.062Z",
+   "latencyMs": 1014,
+   "sha256": "41bc166d0942a0b53a628f8daaa3ef5e756c8e1f3343c4655494b28899465e6e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump&lastId=AVd6RTNPVFl5TWpFME1USXdNREFzTkRjMk5qQXdOemd6TERJMExEUTRNREl3TERrd01UazJOamcxTlRFNFhRPT0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/060-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:16.294Z",
+   "latencyMs": 1044,
+   "sha256": "6f7c18e058ece3b0620293e4e1fcd1f40adbb79fed34ac70488e96d211ff47a8",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM&lastId=AVd6RTNPVFl5TlRrNU1EWXdNREFzTkRjMk56Z3dNRGN5TERjNE5Td3hOVGN3TURJd0xESXhORGMzTVRnek5ETTRYUT09&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/061-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:18.442Z",
+   "latencyMs": 991,
+   "sha256": "e64b049e9da7934deb98b90f408e0e90e50e60021bc2c1db0fd65f745d0c1c69",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP&platform=solana&size=100",
+   "file": "calls/062-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:20.203Z",
+   "latencyMs": 551,
+   "sha256": "0cc2c8120e3ab78adfec5830840541cd463666cabbbbdb0a0ceb1ec3a617f02e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/063-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:23.292Z",
+   "latencyMs": 1439,
+   "sha256": "8671dee40c67626103c8d22faa06ebec09dd59fe70053326ef5a38f7b5733456",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP&lastId=AVd6RTNPVFl5TmpBME1UTXdNREFzTkRjMk56Z3lOREk0TERRNE1pdzVOalF3TWpBc01UQTNNemMyTmpVd016VTFYUT09&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/064-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:24.624Z",
+   "latencyMs": 570,
+   "sha256": "041f5050cede8b054d6d7e116f6e7ee90fc64c95afd105da55adfce48291509d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump&platform=solana&size=100",
+   "file": "calls/065-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:26.827Z",
+   "latencyMs": 573,
+   "sha256": "f1c38cd4b3f09dd36c69cf1024da7d821fdb5e77e33955f524e76bc9a129f326",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/066-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:29.781Z",
+   "latencyMs": 1325,
+   "sha256": "2db4d2d273b56cd33bdf735fa467415fafcd2ccfd912cab2d7ba69d302bbb4a1",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/067-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:31.651Z",
+   "latencyMs": 995,
+   "sha256": "ec8b835d7e5cfec559cfc78860f3ad83311701cebbdf69d11b471d102d3f83cd",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump&platformName=solana",
+   "file": "calls/068-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:33.321Z",
+   "latencyMs": 464,
+   "sha256": "148547b6827449d8d61d9352d20075f3e5f67714ed9ce276358916769ca55904",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "file": "calls/069-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:48:35.513Z",
+   "latencyMs": 454,
+   "sha256": "787a1c78afa6c843439f4946cf20fd3561870d50b1004736752fdede1483f570",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz&platform=solana&size=100",
+   "file": "calls/070-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:05.165Z",
+   "latencyMs": 732,
+   "sha256": "bf6267874ea272b380800f247d72d7d035eedf26d462b812d85321f56749c39f",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/071-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:07.325Z",
+   "latencyMs": 692,
+   "sha256": "ed4035d96baf18e099af449d4427d56874005051906bca40acafe046cfc5d6e5",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/072-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:09.392Z",
+   "latencyMs": 558,
+   "sha256": "fda1e622b22f0dd30e73414e025d4d1a6460e9a4590c4fac389bc25e4889a31e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz&platformName=solana",
+   "file": "calls/073-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:11.478Z",
+   "latencyMs": 443,
+   "sha256": "de7059adb9a4e0d67744df2dfe6dee107760ae756e5ba827b93e2222b70a1652",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz",
+   "file": "calls/074-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:13.686Z",
+   "latencyMs": 451,
+   "sha256": "03c2a531a61b34b9d8e5b552b770f2c3d28c3623b5400a499c31dcafdf333372",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&platform=solana&size=100",
+   "file": "calls/075-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:16.153Z",
+   "latencyMs": 718,
+   "sha256": "08e0ff992acf18186c82409a26d0af8dce6d551766a07b8af9be3e916d5b0b13",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/076-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:18.316Z",
+   "latencyMs": 679,
+   "sha256": "4a478142a5d019a7e6601011f4d3cbd49575ea8a50d563dcecd4611ec5a4fbd0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/077-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:20.461Z",
+   "latencyMs": 623,
+   "sha256": "bbae39def3504abfcb6890541b1113a9e314bf556792cd4c7b689f49cfca2e89",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&platformName=solana",
+   "file": "calls/078-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:22.954Z",
+   "latencyMs": 916,
+   "sha256": "6908ed24729fbf40586e1700b2c27055ede97cf1fa24177fb84e113a80c4b88c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+   "file": "calls/079-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:25.163Z",
+   "latencyMs": 923,
+   "sha256": "79d5c3406d201ba47311b87eeac5a8d0f267df94389db3b038895ec965c426cc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe&platform=solana&size=100",
+   "file": "calls/080-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:26.985Z",
+   "latencyMs": 543,
+   "sha256": "30befb0437c09a3a0d58a4042d0b4a4685a0808f0275421daaa15a150f966ea0",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/081-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:29.517Z",
+   "latencyMs": 874,
+   "sha256": "eb6e3b6eced7ad990d6e2ccb813e47339a504fa2909fe783f2cb94cfbaa2da0d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/082-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:31.827Z",
+   "latencyMs": 984,
+   "sha256": "a37f0659169ab0edcff0f061f1cdb223c79fabc2cc0c146792cfcb1bd7327f61",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe&platformName=solana",
+   "file": "calls/083-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:33.472Z",
+   "latencyMs": 429,
+   "sha256": "3c767e77a33e99d86f9b8473ad6342db99f86e405f822f081689f8b98686509f",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+   "file": "calls/084-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:35.688Z",
+   "latencyMs": 443,
+   "sha256": "d674c61674e214f50c1c40462ad10ab02c828f9b856c4be84e71ad6cd82440e8",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump&lastId=AVd6RTNPVFl5TkRrd05qRXdNREFzTkRjMk56STVOVEUyTERZd09Dd3hNakUyTURRd0xEWTROekl4T0RnME5ETXdYUT09&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/085-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:38.525Z",
+   "latencyMs": 1079,
+   "sha256": "8130676eb062c94869f1b4655d3eaf9efe9cd39a283623ee43fb9ab839ff2906",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump&platform=solana&size=100",
+   "file": "calls/086-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:49:40.620Z",
+   "latencyMs": 974,
+   "sha256": "0dc36f7f86ee29b00771f7db83eb6e1a2e79ba87b1d407889e4a2bc3eec22cd6",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump&platformName=solana",
+   "file": "calls/087-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:03.317Z",
+   "latencyMs": 868,
+   "sha256": "dc6c74d87196488db1a6d61fad01bde223cd3e1c0e709f72e437e15965671ed3",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+   "file": "calls/088-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:05.202Z",
+   "latencyMs": 552,
+   "sha256": "9594cd80fa9c1c8623a69de5f4dc53c3efcf88db2cfd89a5408ff91fe66f10ca",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz&lastId=AVd6RTNPVFl5TXpZMU1qVXdNREFzTkRjMk5qY3hNakk1TERFek5Dd3lOamd3TWpBc05EY3lORFk1T1RRd056UmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/089-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:07.623Z",
+   "latencyMs": 773,
+   "sha256": "03d36b4e4fb841d485b791a86bf5c247cc5fb23b62d8745b57c0839b888989b9",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&lastId=AVd6RTNPVFl5TkRNNU5Ua3dNREFzTkRjMk56QTFPRFEwTERJNU9TdzFPVGd3TWpBc01qUTNOams0T0YwPQ==&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/090-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:09.573Z",
+   "latencyMs": 522,
+   "sha256": "d9ea9dc206c91dc15854fab8e23554ef1fde4cf29bf9cafc53c13aac31efcf4d",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe&lastId=AVd6RTNPVFl5TmpRME16Z3dNREFzTkRjMk9EQXhNVGN3TERFNExETTJNREF3TERReU9UVXlNVEV6TkRBMVhRPT0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/091-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:11.812Z",
+   "latencyMs": 559,
+   "sha256": "dade0da89382fac46c2ac867734a8ed189d43ccbd86f069216a86eb55161052c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp&platform=solana&size=100",
+   "file": "calls/092-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:13.949Z",
+   "latencyMs": 495,
+   "sha256": "b36c5abf8eb903cb1adc970cdbbde0040a9fc8c82c648382ac45e14e3f09e50a",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/093-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:16.346Z",
+   "latencyMs": 691,
+   "sha256": "51a87c0db5ba41b7fecec40eee25ff05ab923f974920ee6ec070f1e76318ec40",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/094-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:18.383Z",
+   "latencyMs": 527,
+   "sha256": "fb251cbb27af8c6800db859324669b5d7276f326d12fcf5be8325660629b89bf",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp&platformName=solana",
+   "file": "calls/095-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:20.530Z",
+   "latencyMs": 474,
+   "sha256": "c9eef6cbf7504d4fdef3f9cb20bcfd21a19215e77c28bce663de6ae80e474570",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "file": "calls/096-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:22.712Z",
+   "latencyMs": 456,
+   "sha256": "99fae458378bae01b321be675df448c1d85e91d8f0b9389f24f61b9c6e8afdbb",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/097-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:25.811Z",
+   "latencyMs": 1354,
+   "sha256": "72d15267de393e5c10511a9f4e2b853b2bf361fe08bea57a362d5e73c4f1c4b7",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/098-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:27.176Z",
+   "latencyMs": 518,
+   "sha256": "0f2b81530249236feb22014185652fa44c76f0870e9b9112a816cc2ac38f5e38",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g&platform=solana&size=100",
+   "file": "calls/099-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:29.397Z",
+   "latencyMs": 538,
+   "sha256": "88dd83a76b3e6c3b29a082aa15f86fe09172e56aa3bc3c23e34acda33471d593",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/100-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:50:32.344Z",
+   "latencyMs": 1285,
+   "sha256": "1518de62befd87aa97922b7bc4f5a1df200270a8343701b5c9ff554b812247a9",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/101-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:01.449Z",
+   "latencyMs": 602,
+   "sha256": "75889d98f556644b75a448983c157ab898d2744dbcb85f2c9bcffc0800392aa9",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump&platformName=solana",
+   "file": "calls/102-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:03.534Z",
+   "latencyMs": 486,
+   "sha256": "3795866464d36b883ec28e2296b61ff098a426e723e6f5f6f40dd294a8551eb1",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+   "file": "calls/103-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:05.723Z",
+   "latencyMs": 473,
+   "sha256": "0b632c42de9c5d67811c7a6fb1f32b8812710da8b61a0ac68e6a69d13d27fc58",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x&platform=solana&size=100",
+   "file": "calls/104-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:07.954Z",
+   "latencyMs": 503,
+   "sha256": "ba97ce748ac706adf88c8f645a314166fd2e5ac555f9827c7433440535f42e6a",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/105-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:10.370Z",
+   "latencyMs": 718,
+   "sha256": "c0ac90a53a65c1289238302f9d48446d346805628643976ae53285d4a08df702",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/106-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:12.522Z",
+   "latencyMs": 669,
+   "sha256": "dfd107c4ed0cc1a4ee937ff11cea0af2720dae6acdc28003a57aa7dc75d99933",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x&platformName=solana",
+   "file": "calls/107-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:14.492Z",
+   "latencyMs": 438,
+   "sha256": "a2dffcd43cd9cbd54d2b10e074d354329be121762051153894d2e60cb3152eb6",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x",
+   "file": "calls/108-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:17.165Z",
+   "latencyMs": 910,
+   "sha256": "5a9f78ba84c795d1056a4300d785764bc59aae084dc48602f7f50daccb45add4",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp&lastId=AVd6RTNPVFl5TWpreE1UTXdNREFzTkRjMk5qTTJOamsxTERVNU5Dd3hNVGc0TURJd0xETTROalUzTVRZNU5UUTJYUT09&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/109-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:19.009Z",
+   "latencyMs": 552,
+   "sha256": "3c26a9b8af45d401c5c91336be1f4150ebebda5f2c01cc7976e443ccb2de8623",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump&lastId=AVd6RTNPVFl5TURRNU5UUXdNREFzTkRjMk5USXpPVGt6TERFNUxETTRNREF3TERFeU9EZzNNalEwT0RJNVhRPT0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/110-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:21.829Z",
+   "latencyMs": 1171,
+   "sha256": "245eda9f429b94f24cc6344b1be53901556b981bcf963c105a8345c124014644",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/111-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:23.847Z",
+   "latencyMs": 988,
+   "sha256": "160255390eb178bbf3efef88200083fe6eeb44cb42092815dd488b671bebb8cc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g&platformName=solana",
+   "file": "calls/112-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:26.014Z",
+   "latencyMs": 954,
+   "sha256": "0091df7cadaf2637c47e531efff1aa8430789606710afd7f123ce491ab29e271",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+   "file": "calls/113-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:28.185Z",
+   "latencyMs": 925,
+   "sha256": "d71c5543f96738914d1392549592e82c75531463551a80182826578c8d0fdedc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump&platform=solana&size=100",
+   "file": "calls/114-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:30.388Z",
+   "latencyMs": 927,
+   "sha256": "da23c8dd3a193ca1fc4bb6d75efe360cbef400a818608fb465c49ba161dfdaa5",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/115-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:33.022Z",
+   "latencyMs": 1361,
+   "sha256": "f91df347f3685671d79411680aaaf9ae50fc78aba5f9aa965688b09cd3952f9e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump&lastId=AVd6RTNPVFl5TkRrM09USXdNREFzTkRjMk56TXlPVEkzTERJMU5DdzFNRGd3TWpBc016QXdOamN6T1RFNE56RmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/116-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:34.398Z",
+   "latencyMs": 536,
+   "sha256": "099e10423de5a7e0c993a0686734df168172698dd288b1ee2e7e35152bf54a87",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x&lastId=AVd6RTNPVFl5TlRReE56VXdNREFzTkRjMk56VXpNekV4TERJNE15dzFOall3TURBc01URXhOamN4TmpFNE16QTFYUT09&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/117-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:51:37.223Z",
+   "latencyMs": 1160,
+   "sha256": "81fd09fb670e61886c5b0be2a4eb4dbf828578e4df55dac26944e4b3875a670c",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+   "file": "calls/118-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:00.885Z",
+   "latencyMs": 985,
+   "sha256": "80a859fc62b447846c0f06827364aca4c1ebec74c94632f14ed90a12b7ca550a",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4&platform=solana&size=100",
+   "file": "calls/119-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:02.761Z",
+   "latencyMs": 660,
+   "sha256": "7917c25d59b13def529eab0ca4f35d811f3f46bf0debf2d503d8f796098be5bc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/120-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:04.976Z",
+   "latencyMs": 673,
+   "sha256": "e18034c1f87d1ecd7a47673bfbe482a687eae25f7883fc2e5cbdc9598604bad7",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/121-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:07.024Z",
+   "latencyMs": 520,
+   "sha256": "3104c37ad20dbc8f5cf5cfcc55c868deb70c900a5efad1e0ec063159fabd6ad5",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4&platformName=solana",
+   "file": "calls/122-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:09.621Z",
+   "latencyMs": 915,
+   "sha256": "7f0dd93d26648127521da6693a431b4391c797520366a3ebb5e5fc994c412383",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+   "file": "calls/123-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:11.354Z",
+   "latencyMs": 447,
+   "sha256": "30b3a69210951496433ad811829374ec880354769582b6e0ef99b341cb84a26b",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g&lastId=AVd6RTNPVFl5TmpJNE56WXdNREFzTkRjMk56a3pPRGsxTERVNUxERXhPREF5TUN3eU5UYzNNak13TnpBM01WMD0=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/124-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:14.152Z",
+   "latencyMs": 1044,
+   "sha256": "c8053b9ad670c844f9f231cbb0f1285a2aaa5f3f18e3cef757b9e58519dee2dc",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij&platform=solana&size=100",
+   "file": "calls/125-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:16.251Z",
+   "latencyMs": 943,
+   "sha256": "2232fa52310b77ced032a738ae0272f0cbb55616c51d332f500c9b2d9b1b9aaf",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/126-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:18.805Z",
+   "latencyMs": 1297,
+   "sha256": "ef59593f36c3f85be11c5601639153381b6a5d7e7a29673d81ce1605101503c4",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/127-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:20.535Z",
+   "latencyMs": 826,
+   "sha256": "4160e08ee4a38d64577853efb5787b72a72b3dff07b02f23eff58770fbda5f9e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij&platformName=solana",
+   "file": "calls/128-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:22.357Z",
+   "latencyMs": 446,
+   "sha256": "cf2d54a4e7f4a5fb41570274e6c454b4ad75af076b4ca547a4e2a896d98463ba",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/holders/count?platform=solana&tokenAddress=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "file": "calls/129-v1-dex-holders-count.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:24.626Z",
+   "latencyMs": 514,
+   "sha256": "e54f190468a92dbf62d16454b2ce767ef52b51c79b98880462474a4fe177d9ea",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token/pools?address=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump&platform=solana&size=100",
+   "file": "calls/130-v1-dex-token-pools.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:26.781Z",
+   "latencyMs": 468,
+   "sha256": "f7c5986007913e3d813f38468fa1b28114b848880e45b15a1fdb82e6731b0dab",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/k-line/candles?address=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump&interval=1h&limit=336&platform=solana&unit=usd",
+   "file": "calls/131-v1-k-line-candles.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:29.441Z",
+   "latencyMs": 926,
+   "sha256": "c2b9fbd20d7dbd8e3ec90ac240791153d57a8d658fddd13c9fe1f2b83a1fa337",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/132-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:31.746Z",
+   "latencyMs": 1030,
+   "sha256": "f02944c8b5768a705fa1619aa0c39a45de1d36302ec0b7dab3dde42fdec5d9d6",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/security/detail?address=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump&platformName=solana",
+   "file": "calls/133-v1-dex-security-detail.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:52:33.844Z",
+   "latencyMs": 927,
+   "sha256": "bf038980c85561788564038bcbf2accaadeb185cc5273a066bb4ec4149e71497",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij&lastId=AVd6RTNPVFl5TkRZNU9EWXdNREFzTkRjMk56RTVPRGd5TERJNE1DdzFOakF3TWpBc05ESTVOVEl4TURjME1qUmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/134-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:02.995Z",
+   "latencyMs": 591,
+   "sha256": "c22d27057e5a3e0c1af83f2721232125415503fa248b71d23f4054867cd35e2f",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump&lastId=AVd6RTNPVFl5TmpZeE5qRXdNREFzTkRjMk9EQTVNVGcyTERVNExERXhOakV3TUN3eE1qZzROVEUxTWpJMU5EVmQ=&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/135-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:05.116Z",
+   "latencyMs": 511,
+   "sha256": "3d59c67bad49b958ffb9f3ea730555a1b726f3212903888558d9ac9d582d3213",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/liquidity-change/list?address=F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4&lastId=AVd6RTNPVFl5TmpRd01qUXdNREFzTkRjMk56azVNalF5TERFNU5pd3pPVEl3TmpBc01qUTJNemd3TTEwPQ==&limit=100&minVolume=100&platform=solana&sortBy=ts&sortType=desc",
+   "file": "calls/136-v1-dex-liquidity-change-list.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:07.327Z",
+   "latencyMs": 521,
+   "sha256": "33939ea277694d221a2267612c58b1e35df510a6bae2e1b569fceea89ee79ffa",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v3/fear-and-greed/latest?",
+   "file": "calls/137-v3-fear-and-greed-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:09.281Z",
+   "latencyMs": 275,
+   "sha256": "e8d14e963362c17994f43504f45985c1e03b318689f66509410c9b08678e907e",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/altcoin-season-index/latest?",
+   "file": "calls/138-v1-altcoin-season-index-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:11.503Z",
+   "latencyMs": 297,
+   "sha256": "ebbea507d9d6b95b9c86f79d617897cef91304fc8cdcb4446b936dabd4e74d56",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/global-metrics/quotes/latest?convert=USD",
+   "file": "calls/139-v1-global-metrics-quotes-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:14.174Z",
+   "latencyMs": 767,
+   "sha256": "216a6296fa14670dee75cb6b62a824737d520c3e7a6c7789c742880edb18cf4b",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v3/cryptocurrency/quotes/latest?id=5426",
+   "file": "calls/140-v3-cryptocurrency-quotes-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:16.340Z",
+   "latencyMs": 732,
+   "sha256": "bbda850b78d4563e19ba41fd6c4f888d1f6e2191dc223317ee5439816efd5ebf",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v4/dex/pairs/quotes/latest?contract_address=5zXu4FATpAK1fEfReQYCUuxAydo4eUTLEpeYAPuzWzbn&network_slug=solana",
+   "file": "calls/141-v4-dex-pairs-quotes-latest.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:18.889Z",
+   "latencyMs": 1080,
+   "sha256": "4fbdfc82bb6a7f2af2bcd2c9c705933e099a18c2cf6abd421c64027d5c6f9b67",
+   "mode": "keyless"
+  },
+  {
+   "key": "GET /v1/dex/token?address=65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring&platform=solana",
+   "file": "calls/142-v1-dex-token.json",
+   "httpStatus": 200,
+   "fetchedAt": "2026-12-03T03:53:20.456Z",
+   "latencyMs": 446,
+   "sha256": "1617ca7ef594465f181c36c0fb02a708fe1f56a532166e6acd062c0972391511",
+   "mode": "keyless"
+  }
+ ]
+}

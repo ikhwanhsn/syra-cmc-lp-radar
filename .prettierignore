@@ -1,0 +1,8 @@
+dist
+web/dist
+coverage
+data
+docs/evidence
+docs/findings.*
+tests/fixtures
+pnpm-lock.yaml

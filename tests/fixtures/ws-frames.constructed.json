@@ -1,0 +1,10 @@
+[
+  { "type": "welcome", "ping_interval_ms": 10000 },
+  { "type": "ack", "id": 1, "code": 0, "msg": "ok", "channel": "onchain@liquidity_event", "sub_count": 1, "sub_limit": 100 },
+  { "type": "data", "channel": "onchain@liquidity_event", "params": { "platform_id": 16, "address": "tokenA" }, "data": { "pid": 16, "f": "factory", "ts": 1778659195000, "tp": "add", "t0s": "RUN", "t1s": "SOL", "t0a": "tokenA", "t1a": "So11111111111111111111111111111111111111112", "a0": 0, "a1": 293.8, "vu": 49.84709760712249, "ma": "wallet1", "tx": "sig1", "lgid": 12 }, "ts": 1778663880111 },
+  { "type": "data", "channel": "onchain@liquidity_event", "params": { "platform_id": 16, "address": "tokenA" }, "data": { "pid": 16, "f": "factory", "ts": 1778659195000, "tp": "add", "t0s": "RUN", "t1s": "SOL", "t0a": "tokenA", "t1a": "So11111111111111111111111111111111111111112", "a0": 0, "a1": 293.8, "vu": 49.84709760712249, "ma": "wallet1", "tx": "sig1", "lgid": 12 }, "ts": 1778663880112 },
+  { "type": "data", "channel": "onchain@liquidity_event", "params": { "platform_id": 16, "address": "tokenA" }, "data": { "pid": 16, "f": "factory", "ts": 1778659196000, "tp": "remove", "t0s": "RUN", "t1s": "SOL", "t0a": "tokenA", "t1a": "So11111111111111111111111111111111111111112", "a0": -10, "a1": -2, "vu": -25000, "ma": "wallet2", "tx": "sig2", "lgid": 3 }, "ts": 1778663881000 },
+  { "type": "data", "channel": "onchain@pool_metric", "params": { "platform_id": 16, "pool_address": "pool1" }, "data": { "pid": 16, "pa": "pool1", "1h": { "bvn": 1, "bvu": 5000, "svn": 1, "svu": 4000, "ut": 53 }, "24h": { "bvn": 1, "bvu": 28000, "svn": 1, "svu": "20000", "ut": 1000 } }, "ts": 1778663882000 },
+  { "type": "data", "channel": "onchain@kline", "params": { "platform_id": 16, "address": "tokenA", "interval": "1m" }, "data": { "o": 1, "h": 1, "l": 0.9, "c": 0.95, "vu": 10, "ot": 1778649420000 }, "ts": 1778663883000 },
+  { "type": "pong", "id": 2, "code": 0, "ts": 1778659200000 }
+]
