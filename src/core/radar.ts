@@ -89,6 +89,9 @@ export function pickShortlist(pools: UniversePool[], size: number): UniversePool
 
 const TOKEN_TTL_MS = 30 * 60_000;
 const REPORT_CACHE = 500;
+/** Regime is served from memory and refreshed behind the reader; past the second age the reader waits. */
+const REGIME_FRESH_MS = 5 * 60_000;
+const REGIME_STALE_MS = 60 * 60_000;
 
 export class Radar {
   readonly progress: ScanProgress = { running: false, step: 'idle', done: 0, total: 0, error: null };
@@ -96,6 +99,9 @@ export class Radar {
   private running = new Map<string, Promise<Scan>>();
   private tokens = new Map<string, { at: number; data: TokenData }>();
   private tags = new Map<string, TagBoard>();
+  private regimes = new Map<string, { at: number; value: Regime }>();
+  private regimeJobs = new Map<string, Promise<Regime>>();
+  private tokenJobs = new Map<string, Promise<TokenData>>();
   private readonly probe = new PoolCandleProbe();
   private rateLimitApplied = false;
 
@@ -139,6 +145,10 @@ export class Radar {
     Object.assign(p, { running: true, step: 'Loading the pool universe', done: 0, total: 0, error: null });
     try {
       await this.applyRateLimit();
+      // With a key these run beside the universe. Keyless calls go one by one, so there the pools come first.
+      const early = this.cmc.keyed;
+      if (early) void this.refreshRegime(chainId).catch(() => undefined);
+      const tagJob = early ? fetchTags(this.cmc, chain) : null;
       const universe = await fetchUniverse(this.cmc, chain, {
         dex,
         count: this.config.universe,
@@ -151,10 +161,10 @@ export class Radar {
       const tokens = [...new Set(shortlist.map((pool) => pool.target.address))];
       Object.assign(p, { step: 'Reading token and LP data', total: tokens.length });
 
-      const tags = await fetchTags(this.cmc, chain);
+      const tags = await (tagJob ?? fetchTags(this.cmc, chain));
       this.tags.set(chainId, tags);
       const tokenData = new Map<string, TokenData>();
-      await mapLimit(tokens, 5, async (token) => {
+      await mapLimit(tokens, this.cmc.keyed ? 20 : 5, async (token) => {
         tokenData.set(token, await this.tokenData(chainId, dex, token));
         p.done += 1;
       });
@@ -165,7 +175,7 @@ export class Radar {
       const now = this.cmc.clock();
       const repeatLps = findRepeatLps(events, symbols, now);
       const wallets = new Set(repeatLps.map((lp) => lp.wallet));
-      const rows = await mapLimit(shortlist, 5, (pool) =>
+      const rows = await mapLimit(shortlist, this.cmc.keyed ? 20 : 5, (pool) =>
         this.buildRow(pool, tokenData.get(pool.target.address) as TokenData, tags, wallets),
       );
       for (const pool of universe.pools) {
@@ -207,6 +217,23 @@ export class Radar {
     const key = `${chainId}:${dex}:${token}`;
     const known = this.tokens.get(key);
     if (known && this.cmc.clock() - known.at < TOKEN_TTL_MS) return known.data;
+    const current = this.tokenJobs.get(key);
+    if (current) return current;
+    const job = this.loadToken(chainId, dex, token, key).finally(() => this.tokenJobs.delete(key));
+    this.tokenJobs.set(key, job);
+    return job;
+  }
+
+  /** For pages: the last known data at once, with a refresh behind it when that is old. */
+  private async tokenDataFast(chainId: string, dex: string, token: string): Promise<TokenData> {
+    const known = this.tokens.get(`${chainId}:${dex}:${token}`);
+    const fresh = this.tokenData(chainId, dex, token);
+    if (!known) return fresh;
+    fresh.catch(() => undefined);
+    return known.data;
+  }
+
+  private async loadToken(chainId: string, dex: string, token: string, key: string): Promise<TokenData> {
     const data = await fetchTokenData(this.cmc, getChain(chainId), dex, token);
     this.tokens.set(key, { at: this.cmc.clock(), data });
     if (this.tokens.size > REPORT_CACHE) {
@@ -237,7 +264,7 @@ export class Radar {
     const known = scans.flatMap((scan) => scan.rows).find((row) => row.pool.address === address);
     const pool = known?.pool ?? (await fetchPool(this.cmc, chain, address));
     if (!pool) return null;
-    const token = await this.tokenData(chainId, pool.dex || chain.defaultDex, pool.target.address);
+    const token = await this.tokenDataFast(chainId, pool.dex || chain.defaultDex, pool.target.address);
     const tags = this.tags.get(chainId) ?? { tags: new Map(), receiptIds: [], errors: [] };
     const wallets = new Set(scans.flatMap((scan) => scan.repeatLps.map((lp) => lp.wallet)));
     const row = known?.enrichment ? known : await this.buildRow(pool, token, tags, wallets);
@@ -251,7 +278,27 @@ export class Radar {
   }
 
   regime(chainId = 'solana'): Promise<Regime> {
-    return getRegime(this.cmc, getChain(chainId));
+    const known = this.regimes.get(chainId);
+    const age = known ? this.cmc.clock() - known.at : Infinity;
+    if (known && age < REGIME_FRESH_MS) return Promise.resolve(known.value);
+    const job = this.refreshRegime(chainId);
+    if (!known || age >= REGIME_STALE_MS) return job;
+    job.catch(() => undefined);
+    return Promise.resolve(known.value);
+  }
+
+  private refreshRegime(chainId: string): Promise<Regime> {
+    const current = this.regimeJobs.get(chainId);
+    if (current) return current;
+    const job = getRegime(this.cmc, getChain(chainId))
+      .then((value) => {
+        // A failed refresh must not replace good inputs with none.
+        if (value.inputs.length > 0) this.regimes.set(chainId, { at: this.cmc.clock(), value });
+        return value;
+      })
+      .finally(() => this.regimeJobs.delete(chainId));
+    this.regimeJobs.set(chainId, job);
+    return job;
   }
 }
 

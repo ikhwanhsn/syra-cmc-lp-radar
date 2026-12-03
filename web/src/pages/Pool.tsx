@@ -4,7 +4,7 @@ import { PriceChart } from '../Chart';
 import { ClassTag, M, Notice, Num, Panel, SourceTag, Table, registerReceipts, short, usd, utc } from '../ui';
 
 export function Pool({ address }: { address: string }) {
-  const { data, error, reload } = useApi<PoolData>(`/api/pool/${address}`, 60_000);
+  const { data, error, reload } = useApi<PoolData>(`/api/pool/${address}?receipts=compact`, 60_000);
   registerReceipts(data?.receipts);
   if (error && !data) return <Notice tone="bad">Could not load this pool: {error}</Notice>;
   if (!data) return <Notice>Loading the pool. Keyless calls can take up to a minute.</Notice>;

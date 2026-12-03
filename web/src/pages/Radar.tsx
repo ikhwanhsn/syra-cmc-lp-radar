@@ -7,9 +7,9 @@ const FILTERS = ['ALL', 'COOLED_RUNNER', 'WATCH', 'TOO_THIN', 'FRENZY', 'RISK_BL
 const DIM = new Set(['FRENZY', 'RISK_BLOCK', 'DATA_SUSPECT', 'TOO_THIN']);
 
 export function Radar() {
-  const { data, error } = useApi<RadarData>('/api/radar?limit=300', 5_000);
-  const { data: regime } = useApi<RegimeData>('/api/regime', 120_000);
-  const { data: repeat } = useApi<RepeatData>('/api/repeat-lps', 30_000);
+  const { data, error } = useApi<RadarData>('/api/radar?limit=300&receipts=compact', 5_000);
+  const { data: regime } = useApi<RegimeData>('/api/regime?receipts=compact', 120_000);
+  const { data: repeat } = useApi<RepeatData>('/api/repeat-lps?receipts=compact', 30_000);
   const { data: method } = useApi<MethodData>('/api/method');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('ALL');
   registerReceipts(data?.receipts);
@@ -20,7 +20,7 @@ export function Radar() {
   if (!data) return <Notice>Loading the radar…</Notice>;
 
   const p = data.progress;
-  const progress = p.running ? `${p.step}${p.total ? `, ${p.done} of ${p.total} tokens` : ''}` : null;
+  const progress = p.running ? `${p.step}${p.total && !data.ready ? `, ${p.done} of ${p.total} tokens` : ''}` : null;
   if (!data.ready) {
     return (
       <Notice tone={p.error ? 'bad' : 'soft'}>

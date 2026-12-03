@@ -26,6 +26,14 @@ export interface Receipt {
   excerpt: string;
 }
 
+/** A receipt without the bulky proof fields, for pages that fetch the full one when it is opened. */
+export type ReceiptRef = Omit<Receipt, 'params' | 'sha256' | 'excerpt'>;
+
+export function toRef(receipt: Receipt): ReceiptRef {
+  const { id, endpoint, method, mode, httpStatus, cmcStatus, fetchedAt, latencyMs, cache } = receipt;
+  return { id, endpoint, method, mode, httpStatus, cmcStatus, fetchedAt, latencyMs, cache };
+}
+
 export const EXCERPT_LIMIT = 600;
 
 export function sha256(text: string): string {
@@ -67,6 +75,11 @@ export class ReceiptStore {
     return receipt;
   }
 
+  /** Changes whenever a receipt is added. */
+  get version(): number {
+    return this.counter;
+  }
+
   get(id: string): Receipt | undefined {
     return this.rest.get(id) ?? this.stream.get(id);
   }
@@ -81,8 +94,8 @@ export class ReceiptStore {
   }
 
   latest(limit: number): Receipt[] {
-    return [...this.rest.values(), ...this.stream.values()]
-      .sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt) || b.id.localeCompare(a.id))
-      .slice(0, limit);
+    const newest = (a: Receipt, b: Receipt) =>
+      a.fetchedAt === b.fetchedAt ? (a.id < b.id ? 1 : -1) : a.fetchedAt < b.fetchedAt ? 1 : -1;
+    return [...this.rest.values(), ...this.stream.values()].sort(newest).slice(0, limit);
   }
 }

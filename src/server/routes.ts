@@ -6,6 +6,7 @@ import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
 import type { App } from '../app.js';
 import { CmcError } from '../cmc/client.js';
+import { toRef, type Receipt } from '../cmc/receipts.js';
 import { CHAINS, getChain } from '../config.js';
 import { watchInput } from '../live/watchlist.js';
 import { createMcpServer } from '../mcp/server.js';
@@ -24,12 +25,14 @@ import {
   withReceipts,
 } from '../views.js';
 import { RULES } from '../core/rules.js';
-import { RateLimiter } from './cache.js';
+import { BodyCache, RateLimiter } from './cache.js';
 import { openapi } from './openapi.js';
 
 export interface RouteOptions {
   /** Reads the socket address; injected so tests can run without a socket. */
   clientIp?: (c: Context) => string;
+  /** While true, health answers 503 so a deploy keeps the old instance until this one has data. */
+  warming?: () => boolean;
 }
 
 const chainParam = z.enum(Object.keys(CHAINS) as [string, ...string[]]).catch('solana');
@@ -40,6 +43,32 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
   const reads = new RateLimiter(240, 60_000);
   const costly = new RateLimiter(20, 60_000);
   const ip = (c: Context) => options.clientIp?.(c) ?? 'local';
+
+  const bodies = new BodyCache();
+  const compact = (c: Context) => c.req.query('receipts') === 'compact';
+  /** Pages ask for compact receipts and load the full ones on click. Everyone else gets them in full. */
+  const shape = <T extends { receipts: Receipt[] }>(c: Context, body: T) =>
+    compact(c) ? { ...body, receipts: body.receipts.map(toRef) } : body;
+  /** `version` must change whenever the body would, apart from its `asOf` time. */
+  const versioned = <T extends { receipts: Receipt[] }>(c: Context, key: string, version: unknown, build: () => T) => {
+    const { mode, degraded, blocked } = modeInfo(app);
+    const name = `${key}:${compact(c)}`;
+    const etag = bodies.etag(JSON.stringify([name, version, mode, degraded, blocked]));
+    const headers = { ETag: etag, 'Cache-Control': 'no-cache' };
+    const known = c.req
+      .header('if-none-match')
+      ?.split(',')
+      .map((tag) => tag.trim());
+    if (known?.includes(etag)) return c.body(null, 304, headers);
+    return c.body(
+      bodies.body(name, etag, () => shape(c, build())),
+      200,
+      {
+        ...headers,
+        'Content-Type': 'application/json',
+      },
+    );
+  };
 
   api.use('*', async (c, next) => {
     await next();
@@ -66,7 +95,10 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
   });
 
   api.get('/api/health', (c) =>
-    c.json({ ok: true, ...modeInfo(app), scanReady: app.radar.latest('solana', 'meteora-dlmm') !== null }),
+    c.json(
+      { ok: true, ...modeInfo(app), scanReady: app.radar.latest('solana', 'meteora-dlmm') !== null },
+      options.warming?.() ? 503 : 200,
+    ),
   );
 
   api.get('/api/radar', (c) => {
@@ -79,7 +111,10 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
     if (!scan && !app.radar.progress.running && costly.allow(ip(c))) {
       void app.radar.scan(chain, dex).catch((error: Error) => console.error(`Scan failed: ${error.message}`));
     }
-    return c.json(withReceipts(app, radarView(app, scan, limit)));
+    const build = () => withReceipts(app, radarView(app, scan, limit));
+    if (!scan) return c.json(shape(c, build()));
+    const { running, step, error } = app.radar.progress;
+    return versioned(c, `radar:${chain}:${dex}:${limit}`, [scan.finishedAt, running, step, error], build);
   });
 
   api.get('/api/pool/:address', async (c) => {
@@ -89,22 +124,32 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
     const known = app.radar.latest(chain, getChain(chain).defaultDex)?.rows.some((row) => row.pool.address === address);
     if (!known && !costly.allow(ip(c))) return c.json({ error: 'Too many pool lookups' }, 429);
     const view = await poolView(app, address, chain);
-    return view ? c.json(withReceipts(app, view)) : c.json({ error: 'CMC does not know this pool' }, 404);
+    return view ? c.json(shape(c, withReceipts(app, view))) : c.json({ error: 'CMC does not know this pool' }, 404);
   });
 
   api.get('/api/regime', async (c) => {
     const chain = chainParam.parse(c.req.query('chain'));
-    return c.json(withReceipts(app, regimeView(app, await app.radar.regime(chain))));
+    const regime = await app.radar.regime(chain);
+    return versioned(c, `regime:${chain}`, regime, () => withReceipts(app, regimeView(app, regime)));
   });
 
   api.get('/api/repeat-lps', (c) => {
     const chain = chainParam.parse(c.req.query('chain'));
-    return c.json(withReceipts(app, repeatLpView(app, app.radar.latest(chain, getChain(chain).defaultDex))));
+    const scan = app.radar.latest(chain, getChain(chain).defaultDex);
+    return versioned(c, `repeat:${chain}`, scan?.finishedAt, () => withReceipts(app, repeatLpView(app, scan)));
   });
 
-  api.get('/api/live', (c) => c.json(withReceipts(app, liveView(app))));
+  api.get('/api/live', (c) => versioned(c, 'live', app.live.version, () => withReceipts(app, liveView(app))));
   api.get('/api/method', (c) => c.json(methodView()));
-  api.get('/api/evidence', (c) => c.json(evidenceView(app)));
+  api.get('/api/evidence', (c) =>
+    versioned(c, 'evidence', [app.cmc.receipts.version, app.cmc.budget.usage(), app.live.version], () =>
+      evidenceView(app),
+    ),
+  );
+  api.get('/api/receipts', (c) => {
+    const ids = (c.req.query('ids') ?? '').split(',').filter(Boolean).slice(0, 100);
+    return c.json({ ...modeInfo(app), receipts: app.cmc.receipts.pick(ids) });
+  });
   api.get('/api/usage', (c) => c.json(usageView(app)));
 
   api.get('/api/stream', (c) => {

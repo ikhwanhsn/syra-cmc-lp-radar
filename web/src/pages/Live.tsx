@@ -7,7 +7,7 @@ type Alert = LiveData['alerts'][number];
 
 /** History from /api/live, then pushes from /api/stream merged on top. */
 export function useLive() {
-  const { data, error } = useApi<LiveData>('/api/live', 20_000);
+  const { data, error } = useApi<LiveData>('/api/live?receipts=compact', 20_000);
   const [events, setEvents] = useState<Event[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [connected, setConnected] = useState(false);

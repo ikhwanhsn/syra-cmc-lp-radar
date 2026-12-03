@@ -20,7 +20,7 @@ export interface CallOptions<S extends z.ZodType> {
   body?: unknown;
   schema: S;
   ttlSec?: number;
-  /** Essential calls get a small grace above the daily credit cap. */
+  /** Essential calls skip the queue and get a small grace above the daily credit cap. */
   essential?: boolean;
 }
 
@@ -134,9 +134,14 @@ export class CmcClient {
     return this.now();
   }
 
-  /** Applies the plan's real per-minute limit, leaving 20% headroom. */
+  /**
+   * Applies the plan's real per-minute limit, leaving 20% headroom. CMC counts calls per minute, so a scan
+   * may use the minute in one burst instead of spreading it out.
+   */
   setRateLimit(perMinute: number): void {
-    if (perMinute > 0) this.limiter.configure(5, Math.ceil(60_000 / (perMinute * 0.8)));
+    if (perMinute <= 0) return;
+    const concurrency = Math.min(20, Math.max(5, Math.floor(perMinute / 30)));
+    this.limiter.configure(concurrency, 0, Math.max(1, Math.floor(perMinute * 0.8)));
   }
 
   /** Startup-only features check this before they try. */
@@ -207,7 +212,7 @@ export class CmcClient {
       let receipt: Receipt;
       let json: unknown;
       try {
-        ({ receipt, json } = await this.limiter.run(() => this.once(request, key)));
+        ({ receipt, json } = await this.limiter.run(() => this.once(request, key), options.essential));
       } catch (error) {
         if (error instanceof CmcError) throw error;
         const delay = SERVER_DELAYS_MS[serverTry++];

@@ -7,7 +7,7 @@
 | `src/live`                            | WebSocket or polling, alert engine, watchlist, SSE hub.                                                                        |
 | `src/server`, `src/mcp`, `src/cli.ts` | Three thin faces on `src/views.ts`, so they always agree.                                                                      |
 | `src/syra`                            | Optional modules, off by default.                                                                                              |
-| `web`                                 | React UI. It only talks to this server.                                                                                        |
+| `web`                                 | Web UI (React API, Preact runtime). It only talks to this server.                                                              |
 
 ## Choices
 
@@ -28,3 +28,11 @@
 ## Deployment
 
 The process is stateful (stream, timers, SSE), so use a long-running server. `render.yaml` uses the free plan, which sleeps when idle and rescans on waking; a paid instance avoids that. Serverless hosts such as Vercel could only serve the recorded or polling views and are not supported. `data/` holds the usage counter and watchlist; without a disk they reset on each deploy, restart or wake, including the daily credit counter.
+
+## Speed
+
+- **Scan:** the limiter follows the plan's own per-minute limit (80% of it) and may spend the minute in one burst. Background scans leave a tenth of it free, and page requests go first.
+- **Reads:** regime and token data are served from memory and refreshed behind the reader. Receipts keep their real `fetchedAt`.
+- **Network:** scan-based answers carry an ETag per version, so a repeat poll costs a 304. The UI asks for compact receipts (`receipts=compact`) and loads the full proof from `/api/receipts` on click.
+- **Page:** hashed assets are cached for good, data requests start before the script loads, and Preact stands in for React in the bundle.
+- **Deploys:** `/api/health` answers 503 until the first keyed scan is ready (45 s at most), so the old instance keeps serving.

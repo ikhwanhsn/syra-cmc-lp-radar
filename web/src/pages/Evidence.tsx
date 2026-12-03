@@ -2,7 +2,7 @@ import { useApi, type EvidenceData } from '../api';
 import { Notice, PageHead, Num, Panel, Table, registerReceipts, utc } from '../ui';
 
 export function Evidence() {
-  const { data, error } = useApi<EvidenceData>('/api/evidence', 10_000);
+  const { data, error } = useApi<EvidenceData>('/api/evidence?receipts=compact', 10_000);
   registerReceipts(data?.receipts);
   if (error && !data) return <Notice tone="bad">Could not load evidence: {error}</Notice>;
   if (!data) return <Notice>Loading receipts…</Notice>;

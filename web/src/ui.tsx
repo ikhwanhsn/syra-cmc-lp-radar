@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Metric, Receipt } from './api';
+import { request, type Metric, type Receipt, type ReceiptRef } from './api';
 
 export const usd = (value: number | null | undefined, compact = true): string => {
   if (value === null || value === undefined) return 'n/a';
@@ -53,9 +53,12 @@ interface ReceiptApi {
 const ReceiptContext = createContext<ReceiptApi>({ open: () => undefined });
 export const useReceipts = () => useContext(ReceiptContext);
 
-const registry = new Map<string, Receipt>();
-export function registerReceipts(receipts: Receipt[] | undefined): void {
-  for (const receipt of receipts ?? []) registry.set(receipt.id, receipt);
+const registry = new Map<string, ReceiptRef>();
+const seen = new WeakSet<ReceiptRef[]>();
+export function registerReceipts(receipts: ReceiptRef[] | undefined): void {
+  if (!receipts || seen.has(receipts)) return;
+  seen.add(receipts);
+  for (const receipt of receipts) registry.set(receipt.id, receipt);
 }
 
 export function ReceiptProvider({ children }: { children: ReactNode }) {
@@ -69,7 +72,20 @@ export function ReceiptProvider({ children }: { children: ReactNode }) {
     addEventListener('hashchange', close);
     return () => removeEventListener('hashchange', close);
   }, []);
-  const receipts = shown?.ids.map((id) => registry.get(id)).filter((item): item is Receipt => item !== undefined) ?? [];
+  const refs = shown?.ids.map((id) => registry.get(id)).filter((item): item is ReceiptRef => item !== undefined) ?? [];
+  const [full, setFull] = useState<{ ids: string[]; receipts: Receipt[]; failed: boolean } | null>(null);
+  useEffect(() => {
+    if (!shown || shown.ids.length === 0) return;
+    let alive = true;
+    const { ids } = shown;
+    request<{ receipts: Receipt[] }>(`/api/receipts?ids=${[...new Set(ids)].join(',')}`)
+      .then((body) => alive && setFull({ ids, receipts: body.receipts, failed: false }))
+      .catch(() => alive && setFull({ ids, receipts: [], failed: true }));
+    return () => {
+      alive = false;
+    };
+  }, [shown]);
+  const loaded = full && full.ids === shown?.ids ? full : null;
   return (
     <ReceiptContext.Provider value={{ open: (title, ids) => setShown({ title, ids }) }}>
       {children}
@@ -93,14 +109,22 @@ export function ReceiptProvider({ children }: { children: ReactNode }) {
                 Close
               </button>
             </div>
-            {receipts.length === 0 && (
+            {refs.length === 0 && (
               <p className="text-soft">
                 This value has no CMC call behind it (not available on this plan, or not fetched).
               </p>
             )}
             <div className="grid gap-3">
-              {receipts.map((receipt) => (
-                <ReceiptCard key={receipt.id} receipt={receipt} />
+              {refs.map((receipt) => (
+                <ReceiptCard
+                  key={receipt.id}
+                  receipt={receipt}
+                  // Ids restart with the server, so the time must match too.
+                  proof={loaded?.receipts.find(
+                    (item) => item.id === receipt.id && item.fetchedAt === receipt.fetchedAt,
+                  )}
+                  pending={!loaded}
+                />
               ))}
             </div>
           </div>
@@ -110,10 +134,19 @@ export function ReceiptProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function ReceiptCard({ receipt }: { receipt: Receipt }) {
+export function ReceiptCard({
+  receipt,
+  proof,
+  pending,
+}: {
+  receipt: ReceiptRef;
+  proof: Receipt | undefined;
+  pending: boolean;
+}) {
+  const absent = pending ? 'loading' : 'no longer on the server, reload the page';
   const rows: [string, string][] = [
     ['Fetched', utc(receipt.fetchedAt)],
-    ['Params', JSON.stringify(receipt.params)],
+    ['Params', proof ? JSON.stringify(proof.params) : absent],
     ['Mode', `${receipt.mode}, ${receipt.cache}`],
     ['HTTP', `${receipt.httpStatus}, ${receipt.latencyMs} ms`],
     [
@@ -124,7 +157,7 @@ export function ReceiptCard({ receipt }: { receipt: Receipt }) {
           ? '0.025 per message (from the CMC docs)'
           : 'n/a',
     ],
-    ['SHA-256', receipt.sha256],
+    ['SHA-256', proof?.sha256 ?? absent],
   ];
   return (
     <article className="rounded-xl border border-line bg-bg p-4">
@@ -140,7 +173,7 @@ export function ReceiptCard({ receipt }: { receipt: Receipt }) {
         ))}
       </dl>
       <pre className="num mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-all rounded bg-raised p-2 text-[12px] text-soft">
-        {receipt.excerpt}
+        {proof?.excerpt ?? ' '}
       </pre>
     </article>
   );

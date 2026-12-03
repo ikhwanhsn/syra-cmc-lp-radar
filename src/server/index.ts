@@ -8,7 +8,16 @@ import { createApp } from '../app.js';
 import { createRoutes } from './routes.js';
 
 const app = createApp();
+const started = Date.now();
+/** Long enough for a keyed first scan. After that the server takes traffic with or without data. */
+const WARM_MS = 45_000;
 const routes = createRoutes(app, {
+  warming: () =>
+    Boolean(app.config.publicBaseUrl) &&
+    app.cmc.keyed &&
+    !app.radar.latest('solana', 'meteora-dlmm') &&
+    app.radar.progress.error === null &&
+    Date.now() - started < WARM_MS,
   clientIp: (c) => {
     // Only trusted behind the deploy proxy. A client can forge it, so the daily credit caps are the real backstop.
     const forwarded = app.config.publicBaseUrl ? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() : undefined;
@@ -20,9 +29,18 @@ const routes = createRoutes(app, {
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 if (existsSync(web)) {
   const index = readFileSync(join(web, 'index.html'), 'utf8');
+  // Vite puts a content hash in every asset name, so browsers can keep them forever.
+  routes.use('/assets/*', async (c, next) => {
+    await next();
+    if (c.res.ok) c.header('Cache-Control', 'public, max-age=31536000, immutable');
+  });
   routes.use('/assets/*', serveStatic({ root: relative(process.cwd(), web) || '.' }));
   routes.get('/favicon.svg', serveStatic({ root: relative(process.cwd(), web) || '.' }));
-  routes.get('*', (c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'Not found' }, 404) : c.html(index)));
+  routes.get('*', (c) =>
+    c.req.path.startsWith('/api/')
+      ? c.json({ error: 'Not found' }, 404)
+      : c.html(index, 200, { 'Cache-Control': 'no-cache' }),
+  );
 }
 
 const server = serve(

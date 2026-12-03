@@ -17,6 +17,21 @@
       media="print"
       onload="this.media = 'all'"
     />
+    <script>
+      // Ask for the data while the app is still downloading.
+      (function () {
+        var hash = location.hash;
+        var paths = ['/api/usage'];
+        if (!hash || hash === '#/')
+          paths.push('/api/radar?limit=300&receipts=compact', '/api/regime?receipts=compact', '/api/method');
+        else if (/^#\/pool\/\w+$/.test(hash)) paths.push('/api/pool/' + hash.slice(7) + '?receipts=compact');
+        window.__early = {};
+        paths.forEach(function (path) {
+          window.__early[path] = fetch(path);
+          window.__early[path].catch(function () {});
+        });
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>LP Radar by Syra</title>
   </head>

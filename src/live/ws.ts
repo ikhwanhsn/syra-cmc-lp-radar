@@ -314,6 +314,11 @@ export class LiveLayer {
     };
   }
 
+  /** Changes whenever the answer of /api/live would change. */
+  get version(): string {
+    return JSON.stringify([this.events[0]?.id, this.alerts[0]?.id, this.status()]);
+  }
+
   private publishStatus(): void {
     this.hub.publish({ event: 'status', data: this.status() });
   }
