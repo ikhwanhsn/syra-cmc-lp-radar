@@ -36,6 +36,7 @@ if (existsSync(web)) {
   });
   routes.use('/assets/*', serveStatic({ root: relative(process.cwd(), web) || '.' }));
   routes.get('/favicon.svg', serveStatic({ root: relative(process.cwd(), web) || '.' }));
+  routes.get('/judge', (c) => c.redirect('/#/judge'));
   routes.get('*', (c) =>
     c.req.path.startsWith('/api/')
       ? c.json({ error: 'Not found' }, 404)

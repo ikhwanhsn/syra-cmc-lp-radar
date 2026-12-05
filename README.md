@@ -13,7 +13,7 @@ It never places trades and never signs transactions. No LLM is in the decision p
 ## Try it
 
 - Demo video (90 s): {{DEMO_VIDEO_URL}}
-- Live: https://radar.syraa.fun
+- Live: https://radar.syraa.fun (judges: https://radar.syraa.fun/judge, a 60-second tour)
 
 Offline, no key, on recorded CMC responses:
 
@@ -188,6 +188,10 @@ git config core.hooksPath scripts/hooks
 ```
 
 On a public deployment the watchlist is shared by all visitors. Credit caps and per-client limits bound the cost.
+
+## Roadmap
+
+Read-only for good: no trades, no keys, no signing. Next 30 days: a forward scoreboard that proves or drops the cooled-runner thesis, Telegram alerts, per-visitor watchlists and the API feedback filed with CMC. With the API grant: more DEXes and one EVM chain, always-on hosting and a paid x402 endpoint. After that: a pre-trade check for Syra's LP bot and a fee-aware backtest. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

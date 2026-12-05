@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { useApi, type UsageData } from './api';
 import { About } from './pages/About';
 import { Evidence } from './pages/Evidence';
+import { Judge } from './pages/Judge';
 import { Live } from './pages/Live';
 import { Pool } from './pages/Pool';
 import { Radar } from './pages/Radar';
@@ -74,10 +75,12 @@ function Banner({ usage }: { usage: UsageData | null }) {
       </p>
     );
   }
-  if (usage.blocked.length) {
+  // The meme list only adds a context tag, so its 403 is a note, not a fault.
+  const blocked = usage.blocked.filter((item) => item.endpoint !== 'meme');
+  if (blocked.length) {
     return (
       <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-soft">
-        CMC refused: {usage.blocked.map((item) => `${item.endpoint} (${item.reason})`).join(', ')}. Running without.
+        CMC refused: {blocked.map((item) => `${item.endpoint} (${item.reason})`).join(', ')}. Running without.
       </p>
     );
   }
@@ -96,6 +99,8 @@ function App() {
     <Watchlist />
   ) : hash === '#/evidence' ? (
     <Evidence />
+  ) : hash === '#/judge' ? (
+    <Judge />
   ) : hash === '#/about' ? (
     <About />
   ) : (
