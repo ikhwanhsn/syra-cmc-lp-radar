@@ -1,5 +1,5 @@
 import { useApi, type MethodData, type RadarData, type UsageData } from '../api';
-import { Notice, PageHead, Panel, ago, utc } from '../ui';
+import { CopyLine, Notice, PageHead, Panel, ago, utc } from '../ui';
 
 const REPO = 'https://github.com/ikhwanhsn/syra-cmc-lp-radar';
 
@@ -19,7 +19,7 @@ export function Judge() {
     [
       'See the ranking',
       <>
-        <a className="text-accent hover:underline" href="#/">
+        <a className="text-accent hover:underline" href="#/radar">
           Radar
         </a>{' '}
         lists Meteora DLMM pools by class.{' '}
@@ -71,7 +71,7 @@ export function Judge() {
   ];
   const commands = [
     `curl -s "${origin}/api/radar?limit=1" | jq '.rows[0].verdict, .receipts[0]'`,
-    `claude mcp add --transport http lp-radar ${origin}/mcp`,
+    `claude mcp add --transport http tidewatch ${origin}/mcp`,
   ];
   return (
     <div className="grid gap-6">
@@ -94,12 +94,7 @@ export function Judge() {
         <p className="mb-3 text-soft">The same answers, with receipts, over REST and MCP. No key needed here.</p>
         <div className="grid gap-2">
           {commands.map((command) => (
-            <pre
-              key={command}
-              className="num overflow-x-auto rounded-xl border border-line bg-bg px-4 py-3 text-[12px]"
-            >
-              {command}
-            </pre>
+            <CopyLine key={command} text={command} />
           ))}
         </div>
         <p className="mt-3 text-[13px] text-faint">

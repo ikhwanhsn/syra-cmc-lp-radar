@@ -28,6 +28,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Grid and flex children default to min-width:auto, so one long line
+   (an address, a command) would widen the whole page on phones. */
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+
 ::selection {
   background: var(--color-accent);
   color: var(--color-on-accent);

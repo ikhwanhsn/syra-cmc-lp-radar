@@ -51,7 +51,7 @@ export function openapi(baseUrl: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Syra LP Radar',
+      title: 'Tidewatch by Syra',
       version: '0.1.0',
       contact: { name: 'Syra', url: 'https://syraa.fun' },
       description:

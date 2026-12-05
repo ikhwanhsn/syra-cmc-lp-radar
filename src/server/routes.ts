@@ -255,9 +255,9 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
   api.get('/llms.txt', (c) =>
     c.text(
       [
-        '# Syra LP Radar',
+        '# Tidewatch (by Syra)',
         '',
-        'LP pool radar on CoinMarketCap data. Deterministic heuristics with a receipt for every number. Not financial advice.',
+        'Meteora DLMM pool radar on CoinMarketCap data. Deterministic heuristics with a receipt for every number. Not financial advice.',
         '',
         'Created by Syra (https://syraa.fun).',
         '',

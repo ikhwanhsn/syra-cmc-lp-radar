@@ -332,3 +332,27 @@ export function PageHead({ note, title, children }: { note: string; title: React
     </div>
   );
 }
+
+/** A command or address with a copy button. */
+export function CopyLine({ text, className = '' }: { text: string; className?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div
+      className={`flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-line bg-bg py-1.5 pr-1.5 pl-4 ${className}`}
+    >
+      <code className="num min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1.5 !text-[12px]">{text}</code>
+      <button
+        type="button"
+        onClick={() =>
+          void navigator.clipboard?.writeText(text).then(() => {
+            setDone(true);
+            setTimeout(() => setDone(false), 1500);
+          })
+        }
+        className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-[12px] text-soft hover:border-faint hover:text-ink"
+      >
+        {done ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}

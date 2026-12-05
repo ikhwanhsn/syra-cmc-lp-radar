@@ -14,7 +14,7 @@ export interface McpOptions {
 
 export function createMcpServer(app: App, options: McpOptions): McpServer {
   const server = new McpServer(
-    { name: 'syra-cmc-lp-radar', version: '0.1.0' },
+    { name: 'tidewatch', version: '0.1.0' },
     {
       instructions:
         'LP pool radar on CoinMarketCap data. Results are heuristics with receipts, not financial advice. Always state the data label (LIVE, CACHED, RECORDED).',

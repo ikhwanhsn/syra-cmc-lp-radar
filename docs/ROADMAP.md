@@ -1,6 +1,6 @@
 # Roadmap
 
-LP Radar stays read-only. It never trades, never holds funds and never signs. Each step below keeps that rule, keeps a receipt behind every number and publishes results only from real runs.
+Tidewatch stays read-only. It never trades, never holds funds and never signs. Each step below keeps that rule, keeps a receipt behind every number and publishes results only from real runs.
 
 ## Shipped for this hackathon
 
@@ -15,7 +15,7 @@ LP Radar stays read-only. It never trades, never holds funds and never signs. Ea
 - **Alerts where LPs already are.** Send exit and band-break alerts to Telegram, through the bot Syra already runs.
 - **A watchlist per visitor**, instead of one list shared by everyone.
 - **Report back to CMC.** File the items in [API_FEEDBACK.md](API_FEEDBACK.md), starting with the missing pool address on LP events.
-- **An LP Radar skill** in the format of the CMC Agent Hub, so agents can call it next to CMC's own MCP.
+- **A Tidewatch skill** in the format of the CMC Agent Hub, so agents can call it next to CMC's own MCP.
 
 ## Next 60 days, with the API grant
 

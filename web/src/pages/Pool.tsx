@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { request, useApi, type PoolData } from '../api';
 import { PriceChart } from '../Chart';
-import { ClassTag, M, Notice, Num, Panel, SourceTag, Table, registerReceipts, short, usd, utc } from '../ui';
+import { ClassTag, CopyLine, M, Notice, Num, Panel, SourceTag, Table, registerReceipts, short, usd, utc } from '../ui';
 
 export function Pool({ address }: { address: string }) {
   const { data, error, reload } = useApi<PoolData>(`/api/pool/${address}?receipts=compact`, 60_000);
@@ -15,7 +15,7 @@ export function Pool({ address }: { address: string }) {
   return (
     <div className="grid gap-5">
       <div>
-        <a href="#/" className="note hover:text-ink">
+        <a href="#/radar" className="note hover:text-ink">
           // all pools
         </a>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -27,8 +27,30 @@ export function Pool({ address }: { address: string }) {
             </span>
           )}
         </div>
-        <p className="num mt-1 break-all text-[12px] text-faint">{pool.address}</p>
-        <p className="mt-1 text-soft">{data.exit}</p>
+        <p className="mt-2 text-soft">{data.exit}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <CopyLine text={pool.address} className="w-full max-w-[520px]" />
+          {pool.dex === 'meteora-dlmm' && (
+            <a
+              href={`https://app.meteora.ag/dlmm/${pool.address}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-line px-4 py-2 text-[13px] text-soft hover:border-faint hover:text-ink"
+            >
+              Open on Meteora
+            </a>
+          )}
+          {pool.chain === 'solana' && (
+            <a
+              href={`https://solscan.io/account/${pool.address}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-line px-4 py-2 text-[13px] text-soft hover:border-faint hover:text-ink"
+            >
+              Solscan
+            </a>
+          )}
+        </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl border border-line bg-panel px-5 py-5 sm:grid-cols-4 lg:grid-cols-8">

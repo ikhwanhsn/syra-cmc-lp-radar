@@ -6,8 +6,18 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="LP pool radar on CoinMarketCap data. Every number links to the call it came from."
+      content="Tidewatch screens Meteora DLMM pools with the CoinMarketCap API, keeps frenzies, risky tokens and LP exits out of your way, and shows the API call behind every number. By Syra."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tidewatch by Syra" />
+    <meta property="og:title" content="Tidewatch: read the tide before you LP" />
+    <meta
+      property="og:description"
+      content="Meteora DLMM pool radar on the CoinMarketCap API. Read-only, with a receipt on every number."
+    />
+    <meta property="og:image" content="https://radar.syraa.fun/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://radar.syraa.fun/og.png" />
     <meta name="author" content="Syra" />
     <meta name="theme-color" content="#0e0d0c" />
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
@@ -22,7 +32,8 @@
       (function () {
         var hash = location.hash;
         var paths = ['/api/usage'];
-        if (!hash || hash === '#/')
+        if (!hash || hash === '#/') paths.push('/api/radar?limit=300&receipts=compact', '/api/method');
+        else if (hash === '#/radar')
           paths.push('/api/radar?limit=300&receipts=compact', '/api/regime?receipts=compact', '/api/method');
         else if (/^#\/pool\/\w+$/.test(hash)) paths.push('/api/pool/' + hash.slice(7) + '?receipts=compact');
         window.__early = {};
@@ -33,10 +44,11 @@
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>LP Radar by Syra</title>
+    <title>Tidewatch by Syra: Meteora DLMM pool radar</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Tidewatch needs JavaScript. The same data is at /api/radar and /llms.txt.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

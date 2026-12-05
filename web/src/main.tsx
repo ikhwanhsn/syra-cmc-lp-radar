@@ -10,10 +10,12 @@ import { Radar } from './pages/Radar';
 import { Watchlist } from './pages/Watchlist';
 import './style.css';
 import mark from './assets/syra-mark.png';
+import { Brand } from './Logo';
+import { Home } from './pages/Home';
 import { ReceiptProvider } from './ui';
 
 const NAV = [
-  ['#/', 'Radar'],
+  ['#/radar', 'Radar'],
   ['#/live', 'Live'],
   ['#/watchlist', 'Watchlist'],
   ['#/evidence', 'Evidence'],
@@ -103,26 +105,34 @@ function App() {
     <Judge />
   ) : hash === '#/about' ? (
     <About />
-  ) : (
+  ) : hash === '#/radar' ? (
     <Radar />
+  ) : (
+    <Home />
   );
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+      >
+        Skip to content
+      </a>
       <header className="z-20 border-b border-line bg-bg/95 backdrop-blur-sm md:sticky md:top-0">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-          <a href="#/" className="flex items-center gap-2.5" aria-label="LP Radar by Syra, home">
-            <img src={mark} alt="" width="36" height="36" />
-            <span className="leading-tight">
-              <span className="block text-[15px] font-medium">LP Radar</span>
-              <span className="note block">/* by syra */</span>
-            </span>
+          <a href="#/" aria-label="Tidewatch by Syra, home">
+            <Brand />
           </a>
           <nav
             className="order-last -mx-2 flex w-full overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1"
             aria-label="Main"
           >
             {NAV.map(([href, label]) => {
-              const active = hash === href || (href === '#/' && poolMatch !== null);
+              const active = hash === href || (href === '#/radar' && poolMatch !== null);
               return (
                 <a
                   key={href}
@@ -138,30 +148,30 @@ function App() {
           <div className="ml-auto flex items-center gap-4">
             <Clock usage={usage} />
             <a
-              href="https://syraa.fun"
-              target="_blank"
-              rel="noreferrer"
+              href="#/radar"
               className="hidden rounded-full bg-accent px-4 py-2 font-medium text-on-accent hover:bg-[#ff7240] sm:block"
             >
-              Visit Syra
+              Open the radar
             </a>
           </div>
         </div>
       </header>
       <Banner usage={usage} />
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-8">{page}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-8 outline-none">
+        {page}
+      </main>
       <footer className="mt-10 border-t border-line">
         <div className="mx-auto grid max-w-[1280px] gap-8 px-5 py-10 md:grid-cols-[1fr_auto] md:items-end">
           <div className="flex items-center gap-4">
             <img src={mark} alt="Syra" width="64" height="64" />
             <div>
-              <p className="note mb-1">// created by</p>
+              <p className="note mb-1">// tidewatch is created by</p>
               <p className="display text-3xl">
                 <a href="https://syraa.fun" target="_blank" rel="noreferrer" className="hover:text-accent">
                   Syra
                 </a>
               </p>
-              <p className="mt-1 text-soft">Machine Money for Agents.</p>
+              <p className="mt-1 text-soft">Machine Money for Agents. Data from the CoinMarketCap API.</p>
             </div>
           </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-soft">

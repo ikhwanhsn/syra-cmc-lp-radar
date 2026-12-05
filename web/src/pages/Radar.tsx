@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Kept } from '../Kept';
 import { PoolField } from '../PoolField';
-import { useApi, type MethodData, type RadarData, type ReadyRadar, type RegimeData, type RepeatData } from '../api';
+import { useApi, type MethodData, type RadarData, type RegimeData, type RepeatData } from '../api';
 import { ClassTag, className, M, Notice, Num, Panel, Table, ago, registerReceipts, short, usd } from '../ui';
 
 const FILTERS = ['ALL', 'COOLED_RUNNER', 'WATCH', 'TOO_THIN', 'FRENZY', 'RISK_BLOCK', 'DATA_SUSPECT'] as const;
@@ -12,6 +13,7 @@ export function Radar() {
   const { data: repeat } = useApi<RepeatData>('/api/repeat-lps?receipts=compact', 30_000);
   const { data: method } = useApi<MethodData>('/api/method');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('ALL');
+  const [query, setQuery] = useState('');
   registerReceipts(data?.receipts);
   registerReceipts(regime?.receipts);
   registerReceipts(repeat?.receipts);
@@ -31,8 +33,11 @@ export function Radar() {
   }
 
   // Suspect rows are noise by default; their filter shows them.
-  const rows = data.rows.filter((row) =>
-    filter === 'ALL' ? row.verdict.classification !== 'DATA_SUSPECT' : row.verdict.classification === filter,
+  const needle = query.trim().toLowerCase();
+  const rows = data.rows.filter(
+    (row) =>
+      (filter === 'ALL' ? row.verdict.classification !== 'DATA_SUSPECT' : row.verdict.classification === filter) &&
+      (!needle || row.pool.name.toLowerCase().includes(needle) || row.pool.address.toLowerCase().includes(needle)),
   );
   return (
     <div className="grid gap-6">
@@ -101,9 +106,19 @@ export function Radar() {
         </dl>
       )}
 
-      <Kept data={data} rules={method?.rules} onPick={setFilter} />
+      <Kept data={data} rules={method?.rules} onPick={(value) => setFilter(value as (typeof FILTERS)[number])} />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by class">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by class">
+        <label className="w-full sm:mr-2 sm:w-56">
+          <span className="sr-only">Search pools</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder="Search token or address"
+            className="w-full rounded-full border border-line bg-panel px-4 py-2 text-[13px] text-ink placeholder:text-faint focus:border-faint focus:outline-none"
+          />
+        </label>
         {FILTERS.map((value) => (
           <button
             key={value}
@@ -126,7 +141,7 @@ export function Radar() {
       <Panel pad={false}>
         {rows.length === 0 ? (
           <p className="px-5 py-6 text-soft">
-            No pools in this class right now.
+            {needle ? `No pool matches "${query.trim()}" in this view.` : 'No pools in this class right now.'}
             {filter === 'COOLED_RUNNER' &&
               ' The rules are strict, and most scans find few or none. Look at Watch for the closest ones.'}
           </p>
@@ -281,58 +296,5 @@ export function Radar() {
         )}
       </Panel>
     </div>
-  );
-}
-
-type Rules = MethodData['rules'];
-const KEPT: [string, string, (r: Rules) => string][] = [
-  ['DATA_SUSPECT', 'Bad data', (r) => `zero liquidity with volume, or turnover above ${r.suspectTurnover}x`],
-  [
-    'RISK_BLOCK',
-    'Risky token or exit',
-    (r) => `CMC security flags, or one LP pulled over ${r.risk.largestRemovePct}% in a day`,
-  ],
-  [
-    'FRENZY',
-    'Frenzy',
-    (r) => `under ${r.frenzy.maxAgeHours}h old, above ${r.frenzy.turnover}x turnover, or freshly trending`,
-  ],
-  ['TOO_THIN', 'Too quiet', (r) => `turnover under ${r.thin.turnover}x and hourly moves under ${r.thin.hourlyVolPct}%`],
-];
-
-/** What the rules kept out of the ranking in this scan. The protection is the part the data can show today. */
-function Kept({
-  data,
-  rules,
-  onPick,
-}: {
-  data: ReadyRadar;
-  rules: Rules | undefined;
-  onPick: (value: (typeof FILTERS)[number]) => void;
-}) {
-  const total = KEPT.reduce((sum, [name]) => sum + (data.counts[name] ?? 0), 0);
-  return (
-    <section aria-labelledby="kept" className="overflow-hidden rounded-2xl border border-line bg-panel">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4 pb-3">
-        <h2 id="kept" className="text-base font-medium">
-          Kept out of the ranking this scan: <span className="num !text-base">{total}</span> pools
-        </h2>
-        <span className="note">// same rules for every pool. select a box to see them.</span>
-      </div>
-      <div className="grid grid-cols-2 border-t border-line lg:grid-cols-4">
-        {KEPT.map(([name, label, why]) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => onPick(name as (typeof FILTERS)[number])}
-            className="border-line px-5 py-4 text-left hover:bg-raised [&:not(:last-child)]:border-r"
-          >
-            <span className="note block">{label.toLowerCase()}</span>
-            <span className="num mt-1 block !text-2xl text-ink">{data.counts[name] ?? 0}</span>
-            <span className="mt-1 block text-[12px] text-faint">{rules ? why(rules) : ''}</span>
-          </button>
-        ))}
-      </div>
-    </section>
   );
 }

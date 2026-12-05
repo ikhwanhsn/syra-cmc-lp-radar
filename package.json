@@ -1,7 +1,7 @@
 {
   "name": "syra-cmc-lp-radar",
   "version": "0.1.0",
-  "description": "Live copilot for DEX liquidity providers, built on the CoinMarketCap API. Every number links to the CMC call it came from.",
+  "description": "Tidewatch by Syra: a read-only Meteora DLMM pool radar on the CoinMarketCap API. Every number links to the CMC call it came from.",
   "license": "MIT",
   "private": true,
   "type": "module",

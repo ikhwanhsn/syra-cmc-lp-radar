@@ -36,6 +36,7 @@ if (existsSync(web)) {
   });
   routes.use('/assets/*', serveStatic({ root: relative(process.cwd(), web) || '.' }));
   routes.get('/favicon.svg', serveStatic({ root: relative(process.cwd(), web) || '.' }));
+  routes.get('/og.png', serveStatic({ root: relative(process.cwd(), web) || '.' }));
   routes.get('/judge', (c) => c.redirect('/#/judge'));
   routes.get('*', (c) =>
     c.req.path.startsWith('/api/')
@@ -49,7 +50,7 @@ const server = serve(
   { fetch: routes.fetch, port: app.config.port, hostname: app.config.publicBaseUrl ? '0.0.0.0' : '127.0.0.1' },
   (info) => {
     const mode = app.cmc.recorded ? 'recorded' : app.cmc.keyed ? 'keyed' : 'keyless';
-    console.log(`Syra LP Radar on http://localhost:${info.port} (${mode})`);
+    console.log(`Tidewatch on http://localhost:${info.port} (${mode})`);
   },
 );
 

@@ -1,12 +1,14 @@
-# Syra LP Radar
+<p align="center"><img src="docs/brand/tidewatch-logo.svg" alt="Tidewatch" width="300"></p>
+
+# Tidewatch, by Syra
 
 [![CI](https://github.com/ikhwanhsn/syra-cmc-lp-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/ikhwanhsn/syra-cmc-lp-radar/actions/workflows/ci.yml)
 
-A radar for DEX liquidity providers, built on the CoinMarketCap API. It finds pools that ran, cooled off and still trade, warns about frenzies and liquidity exits, and shows the CMC call behind every number.
+Read the tide before you LP. Tidewatch screens Meteora DLMM pools with the CoinMarketCap API: it keeps frenzies, risky tokens and LP exits out of the way, ranks pools that ran, cooled off and still trade, and shows the CMC call behind every number. It was called LP Radar during the first days of the hackathon; the repo keeps that name.
 
 **Measured result:** Inconclusive: a 14-day replay of 60 tokens is too small to compare the classes (median next-24h drawdown: frenzy-like 29.5%, 10 samples, 9 tokens; cooled-like 16.3%, 16 samples, 3 tokens; we require 10 samples and 5 tokens each). Next-24h volume was 1.03x the prior day after frenzy-like moments and 0.86x after cooled-like ones (medians, same small samples). ([method and caveats](docs/findings.md))
 
-Created by [Syra](https://syraa.fun), Machine Money for Agents.
+Created by [Syra](https://syraa.fun), Machine Money for Agents. Tidewatch is a Syra product.
 
 It never places trades and never signs transactions. No LLM is in the decision path.
 
@@ -147,7 +149,7 @@ What got in the way: no pool address on LP events, ignored filters on spot pairs
 Seven read-only tools: `lp_radar_scan`, `lp_pool_report`, `lp_repeat_lps`, `lp_market_regime`, `lp_plan`, `lp_watch`, `lp_receipts`. Over HTTP at `/mcp`, or over stdio:
 
 ```bash
-claude mcp add lp-radar -- pnpm --dir /path/to/syra-cmc-lp-radar -s mcp
+claude mcp add tidewatch -- pnpm --dir /path/to/syra-cmc-lp-radar -s mcp
 ```
 
 Claude Desktop and Cursor (`mcpServers` in their config file):
@@ -155,7 +157,7 @@ Claude Desktop and Cursor (`mcpServers` in their config file):
 ```json
 {
   "mcpServers": {
-    "lp-radar": { "command": "pnpm", "args": ["--dir", "/path/to/syra-cmc-lp-radar", "-s", "mcp"] },
+    "tidewatch": { "command": "pnpm", "args": ["--dir", "/path/to/syra-cmc-lp-radar", "-s", "mcp"] },
     "syra": { "command": "npx", "args": ["-y", "@syra-ai/mcp-server"] }
   }
 }
@@ -197,4 +199,4 @@ Read-only for good: no trades, no keys, no signing. Next 30 days: a forward scor
 
 MIT. Not financial advice.
 
-The MIT license covers the code. The Syra name and logo are not covered. The interface uses Commit Mono (OFL, bundled) and General Sans (loaded from Fontshare, with a system font fallback).
+The MIT license covers the code. The Syra and Tidewatch names and logos are not covered. The interface uses Commit Mono (OFL, bundled) and General Sans (loaded from Fontshare, with a system font fallback).
