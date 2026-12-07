@@ -3,6 +3,7 @@ import { Kept } from '../Kept';
 import { Mark } from '../Logo';
 import { PoolField } from '../PoolField';
 import { ROADMAP } from '../roadmap';
+import { Headline, Thesis } from '../Thesis';
 import { useApi, type MethodData, type RadarData, type UsageData } from '../api';
 import { CopyLine, ago, registerReceipts, utc } from '../ui';
 
@@ -68,6 +69,11 @@ export function Home() {
                 </div>
               ))}
             </dl>
+            {ready && (
+              <div className="mt-6 max-w-[560px]">
+                <Headline scan={ready} />
+              </div>
+            )}
           </div>
           <div className="min-w-0 rounded-3xl border border-line bg-bg/70 p-5 backdrop-blur-sm">
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -118,6 +124,10 @@ export function Home() {
           <Kept data={ready} rules={method?.rules} />
         </Section>
       )}
+
+      <Section note="honest status" title="What is proven, and what is not yet.">
+        <Thesis />
+      </Section>
 
       <Section note="how it works" title="CoinMarketCap in, a decision you can check out.">
         <ol className="grid gap-4 lg:grid-cols-4">

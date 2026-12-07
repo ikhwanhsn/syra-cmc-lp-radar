@@ -3,6 +3,7 @@ import type { Receipt, ReceiptRef } from '../../src/cmc/receipts';
 import type { Metric } from '../../src/core/types';
 import type {
   evidenceView,
+  findingsView,
   liveView,
   methodView,
   poolView,
@@ -23,6 +24,7 @@ export type RepeatData = ReturnType<typeof repeatLpView> & R;
 export type LiveData = ReturnType<typeof liveView> & R;
 export type MethodData = ReturnType<typeof methodView>;
 export type UsageData = ReturnType<typeof usageView>;
+export type FindingsData = NonNullable<ReturnType<typeof findingsView>>;
 export type EvidenceData = Omit<ReturnType<typeof evidenceView>, 'receipts'> & R;
 export type WatchData = { entries: (WatchEntry & { classification: string | null })[] };
 export type { Metric, Receipt, ReceiptRef };

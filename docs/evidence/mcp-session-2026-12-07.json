@@ -1,0 +1,2624 @@
+{
+ "at": "2026-12-07T09:45:18.882364Z",
+ "server": "https://radar.syraa.fun/mcp",
+ "log": [
+  [
+   {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2025-03-26",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "transcript-script",
+      "version": "1"
+     }
+    }
+   },
+   {
+    "result": {
+     "protocolVersion": "2025-03-26",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "tidewatch",
+      "version": "0.1.0"
+     },
+     "instructions": "LP pool radar on CoinMarketCap data. Results are heuristics with receipts, not financial advice. Always state the data label (LIVE, CACHED, RECORDED)."
+    },
+    "jsonrpc": "2.0",
+    "id": 1
+   }
+  ],
+  [
+   {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list",
+    "params": {}
+   },
+   {
+    "result": {
+     "tools": [
+      {
+       "name": "lp_radar_scan",
+       "title": "Scan pools",
+       "description": "Rank DEX pools by the cooled-runner heuristics, with frenzy and risk flags. Uses the latest scan; starts one if there is none.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "chain": {
+          "default": "solana",
+          "type": "string",
+          "enum": [
+           "solana",
+           "bsc",
+           "base",
+           "ethereum"
+          ]
+         },
+         "limit": {
+          "default": 15,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "classification": {
+          "type": "string",
+          "enum": [
+           "COOLED_RUNNER",
+           "WATCH",
+           "FRENZY",
+           "TOO_THIN",
+           "RISK_BLOCK",
+           "DATA_SUSPECT"
+          ]
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_pool_report",
+       "title": "Pool report",
+       "description": "One pool: classification, each rule check with inputs, score, LP flow, repeat LPs, security and plan.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "pool": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 64,
+          "description": "Pool address"
+         },
+         "chain": {
+          "default": "solana",
+          "type": "string",
+          "enum": [
+           "solana",
+           "bsc",
+           "base",
+           "ethereum"
+          ]
+         }
+        },
+        "required": [
+         "pool"
+        ]
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_repeat_lps",
+       "title": "Repeat LPs",
+       "description": "Wallets that recently added liquidity in three or more tokens, from CMC liquidity events. Not a skill ranking.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "chain": {
+          "default": "solana",
+          "type": "string",
+          "enum": [
+           "solana",
+           "bsc",
+           "base",
+           "ethereum"
+          ]
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_market_regime",
+       "title": "Market regime",
+       "description": "RISK_OFF, NEUTRAL or RISK_ON from five CMC market inputs. Affects plan text only.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "chain": {
+          "default": "solana",
+          "type": "string",
+          "enum": [
+           "solana",
+           "bsc",
+           "base",
+           "ethereum"
+          ]
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_plan",
+       "title": "LP plan",
+       "description": "Informational band, hold window, exits and size note for one pool. Not a recommendation.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "pool": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 64,
+          "description": "Pool address"
+         },
+         "chain": {
+          "default": "solana",
+          "type": "string",
+          "enum": [
+           "solana",
+           "bsc",
+           "base",
+           "ethereum"
+          ]
+         }
+        },
+        "required": [
+         "pool"
+        ]
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_watch",
+       "title": "Live events and alerts",
+       "description": "Recent LP adds and removes and fired alerts for watched pools, with their source (live, polling or recorded).",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      },
+      {
+       "name": "lp_receipts",
+       "title": "Receipts",
+       "description": "The CMC calls behind the numbers: endpoint, params, status, credits, timestamp, hash. Pass ids, or get the latest.",
+       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+         "ids": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 20
+          }
+         },
+         "limit": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+       },
+       "execution": {
+        "taskSupport": "forbidden"
+       }
+      }
+     ]
+    },
+    "jsonrpc": "2.0",
+    "id": 2
+   }
+  ],
+  [
+   {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+     "name": "lp_radar_scan",
+     "arguments": {
+      "limit": 3
+     }
+    }
+   },
+   {
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "LIVE with a CMC key. Scan finished 2026-12-07T08:49:00.978Z.\nCOOLED_RUNNER CLAUDIA/wSOL (GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr) score 77.5, liquidity $67,625, turnover 1.6x, repeat LPs 7, net LP flow -$158,320\nWATCH QI/wSOL (57JmG2uos4wGFtBuerGS2azHEPBBnp8FJRgeLmnx8uXV) score 92, liquidity $38,753, turnover 1.7x, repeat LPs 11, net LP flow -$86,027\nWATCH STONK/wSOL (zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX) score 79.5, liquidity $455,801, turnover 2.6x, repeat LPs 7, net LP flow $312,146"
+      },
+      {
+       "type": "text",
+       "text": "{\"mode\":\"keyed\",\"asOf\":\"2026-12-07T09:45:18.428Z\",\"degraded\":null,\"blocked\":[],\"label\":\"LIVE with a CMC key.\",\"ready\":true,\"chain\":\"solana\",\"dex\":\"meteora-dlmm\",\"startedAt\":\"2026-12-07T08:48:46.086Z\",\"finishedAt\":\"2026-12-07T08:49:00.978Z\",\"progress\":{\"running\":false,\"step\":\"idle\",\"done\":35,\"total\":35,\"error\":null},\"counts\":{\"COOLED_RUNNER\":1,\"WATCH\":22,\"FRENZY\":2,\"RISK_BLOCK\":15,\"DATA_SUSPECT\":20},\"stats\":{\"fetched\":200,\"zeroLiquidity\":1,\"turnoverAbove200\":19,\"belowLiquidityMin\":55,\"createdAtNull\":200,\"quoteOnly\":18,\"noQuote\":17},\"notEnriched\":68,\"scanCredits\":{\"calls\":207,\"reported\":312},\"errors\":[\"meme: HTTP 403\"],\"rows\":[{\"pool\":{\"address\":\"GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr\",\"name\":\"CLAUDIA/wSOL\",\"chain\":\"solana\",\"dex\":\"meteora-dlmm\",\"kind\":\"RUNNER\",\"target\":{\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"symbol\":\"CLAUDIA\",\"name\":\"Claudia\"},\"quote\":{\"address\":\"So11111111111111111111111111111111111111112\",\"symbol\":\"wSOL\",\"name\":\"Wrapped SOL\"},\"targetIsBase\":true,\"priceUsd\":{\"value\":0.010750356492809273,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"change24h\":{\"value\":-3.65,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwm\"]},\"liquidity\":{\"value\":67625.06932354163,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"volume24h\":{\"value\":111058.3228142325,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"turnover\":{\"value\":1.6422655669732658,\"unit\":\"x\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwm\"],\"note\":\"24h volume / liquidity (CMC-native proxy for fee/TVL)\"},\"suspect\":null,\"receiptIds\":[\"r0cwm\"]},\"enrichment\":{\"ageHours\":{\"value\":134.52776944444443,\"unit\":\"hours\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0ak4\"]},\"hourlyVol\":{\"value\":3.994859999143531,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxp\"],\"note\":\"from token candles, not this pool\"},\"drawdown\":{\"value\":37.16115796303333,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxp\"],\"note\":\"from token candles, not this pool\"},\"change24h\":{\"value\":-1.813485183810537,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxp\"],\"note\":\"from token candles, not this pool\"},\"holders\":{\"value\":18002,\"unit\":\"count\",\"label\":\"CACHED\",\"receiptIds\":[\"r0akm\"]},\"holderTrend\":{\"value\":1.932749364227182,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r002f\"],\"note\":\"change in holders over the last 7 daily points\"},\"flow\":{\"adds\":96,\"removes\":253,\"addUsd\":58613.89659238018,\"removeUsd\":216934.32231255714,\"netUsd\":-158320.42572017695,\"makers\":97,\"largestRemoveUsd\":13526.60298514176,\"largestRemovePct\":4.514028399700884,\"coverageHours\":24,\"complete\":true,\"sharedPools\":4,\"receiptIds\":[\"r0cxm\",\"r0cy8\",\"r0cyu\",\"r0czk\",\"r0d05\",\"r0ak4\"]},\"repeat\":{\"present\":7,\"netUsd24h\":-14695.164656745756,\"wallets\":[\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"D96kmD2FjJUvihSPAzQzh75ieKKBszx3hVsv6sjq25Ua\",\"AEBHahxTVz4GyLaiDKjuyS7TfcqhPDKwBGCRaCn1qASD\",\"8KQBKV8nwuywP3CNuxfzgPwiYkdwvpkfQCcBrW4GaWwq\",\"CFjZHs8hvMbHW6qHPrbqemVtoeJhyCxMBgq5B8Nh8w6L\",\"4eHpPNtRUsCFx5GASgTKxnV1kFzuYThtjnX1iJNQyZEF\",\"Eqoc4DrRBnhx3oC2yq4X9vrSCj939B6Sw8Jp25iJkZ2W\"],\"receiptIds\":[\"r0cxm\",\"r0cy8\",\"r0cyu\",\"r0czk\",\"r0d05\"]},\"security\":{\"level\":\"safe\",\"safeLike\":true,\"highRisk\":[],\"otherHits\":[],\"receiptIds\":[\"r002b\"]},\"tags\":[\"trending\"],\"tagReceiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"],\"candleSource\":\"token\",\"errors\":[]},\"verdict\":{\"classification\":\"COOLED_RUNNER\",\"reasons\":[\"age 48h to 21 days: 134.5h\",\"turnover 1.5x to 8x: 1.6x\",\"hourly volatility (48h) at most 15%: 4.0%\",\"35% to 70% below the 14-day high: 37.2%\",\"at least 3 repeat LPs, or 24h LP net flow not negative: 7 repeat LPs, net flow -$158,320\"],\"missing\":[],\"checks\":[{\"rule\":\"security level is safe-like\",\"passed\":true,\"detail\":\"CMC level: safe\",\"receiptIds\":[\"r002b\"]},{\"rule\":\"no high-risk security hit\",\"passed\":true,\"detail\":\"none reported\",\"receiptIds\":[\"r002b\"]},{\"rule\":\"largest single remove in 24h is at most 30% of liquidity\",\"passed\":true,\"detail\":\"4.5% ($13,527)\",\"receiptIds\":[\"r0cxm\",\"r0cy8\",\"r0cyu\",\"r0czk\",\"r0d05\",\"r0ak4\"]},{\"rule\":\"pool is at least 24h old\",\"passed\":true,\"detail\":\"age 134.5h\",\"receiptIds\":[\"r0ak4\"]},{\"rule\":\"turnover is at most 20x per day\",\"passed\":true,\"detail\":\"1.6x\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"24h price change is at most +100%\",\"passed\":true,\"detail\":\"-3.6%\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"not on the new or trending list while under 48h old\",\"passed\":true,\"detail\":\"tagged trending\",\"receiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"]},{\"rule\":\"age 48h to 21 days\",\"passed\":true,\"detail\":\"134.5h\",\"receiptIds\":[\"r0ak4\"]},{\"rule\":\"turnover 1.5x to 8x\",\"passed\":true,\"detail\":\"1.6x\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"hourly volatility (48h) at most 15%\",\"passed\":true,\"detail\":\"4.0%\",\"receiptIds\":[\"r0cxp\"]},{\"rule\":\"35% to 70% below the 14-day high\",\"passed\":true,\"detail\":\"37.2%\",\"receiptIds\":[\"r0cxp\"]},{\"rule\":\"at least 3 repeat LPs, or 24h LP net flow not negative\",\"passed\":true,\"detail\":\"7 repeat LPs, net flow -$158,320\",\"receiptIds\":[\"r0cxm\",\"r0cy8\",\"r0cyu\",\"r0czk\",\"r0d05\",\"r0ak4\",\"r0cxm\",\"r0cy8\",\"r0cyu\",\"r0czk\",\"r0d05\"]}]},\"score\":{\"total\":77.5,\"max\":100,\"parts\":[{\"name\":\"Turnover in band\",\"max\":30,\"points\":30,\"detail\":\"1.6x per day\"},{\"name\":\"Hourly volatility in band\",\"max\":20,\"points\":10,\"detail\":\"4.0%\"},{\"name\":\"Cooled from the 14-day high\",\"max\":15,\"points\":13.6,\"detail\":\"37% below\"},{\"name\":\"Repeat LPs and LP net flow\",\"max\":20,\"points\":12,\"detail\":\"7 repeat LPs, net flow negative\"},{\"name\":\"Holder trend (7d)\",\"max\":10,\"points\":6.9,\"detail\":\"1.9%\"},{\"name\":\"Safety\",\"max\":5,\"points\":5,\"detail\":\"CMC level safe\"}]}},{\"pool\":{\"address\":\"57JmG2uos4wGFtBuerGS2azHEPBBnp8FJRgeLmnx8uXV\",\"name\":\"QI/wSOL\",\"chain\":\"solana\",\"dex\":\"meteora-dlmm\",\"kind\":\"RUNNER\",\"target\":{\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"symbol\":\"QI\",\"name\":\"Quantum Inu\"},\"quote\":{\"address\":\"So11111111111111111111111111111111111111112\",\"symbol\":\"wSOL\",\"name\":\"Wrapped SOL\"},\"targetIsBase\":true,\"priceUsd\":{\"value\":0.0008401705731945165,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"change24h\":{\"value\":24.97,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwm\"]},\"liquidity\":{\"value\":38753.2382637376,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"volume24h\":{\"value\":65116.3369273403,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwm\"]},\"turnover\":{\"value\":1.6802811802251718,\"unit\":\"x\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwm\"],\"note\":\"24h volume / liquidity (CMC-native proxy for fee/TVL)\"},\"suspect\":null,\"receiptIds\":[\"r0cwm\"]},\"enrichment\":{\"ageHours\":{\"value\":1414.1266319444444,\"unit\":\"hours\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0aie\"]},\"hourlyVol\":{\"value\":9.684213340505444,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cws\"],\"note\":\"from token candles, not this pool\"},\"drawdown\":{\"value\":59.51786693863701,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cws\"],\"note\":\"from token candles, not this pool\"},\"change24h\":{\"value\":19.182762460440816,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cws\"],\"note\":\"from token candles, not this pool\"},\"holders\":{\"value\":10105,\"unit\":\"count\",\"label\":\"CACHED\",\"receiptIds\":[\"r0aij\"]},\"holderTrend\":{\"value\":69.17705735660849,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r000q\"],\"note\":\"change in holders over the last 7 daily points\"},\"flow\":{\"adds\":127,\"removes\":334,\"addUsd\":44681.76949816683,\"removeUsd\":130708.5667053658,\"netUsd\":-86026.79720719896,\"makers\":103,\"largestRemoveUsd\":2169.813068027744,\"largestRemovePct\":3.7550292327871895,\"coverageHours\":14.62107638888889,\"complete\":false,\"sharedPools\":2,\"receiptIds\":[\"r0cwo\",\"r0cxu\",\"r0cyi\",\"r0cz6\",\"r0czr\",\"r0aie\"]},\"repeat\":{\"present\":11,\"netUsd24h\":-12175.047174449857,\"wallets\":[\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"4eHpPNtRUsCFx5GASgTKxnV1kFzuYThtjnX1iJNQyZEF\",\"8ryctvNwpJTuuap3wuNTfcyEx4DjSuXvhGXSDHNaU8sQ\",\"Eqoc4DrRBnhx3oC2yq4X9vrSCj939B6Sw8Jp25iJkZ2W\",\"GZNApruGqXy9WRBKEq6iCsJNhJPBTnNFKeZDXH2EP38g\",\"79qhZ9RKaMdyKPsq9fL6DN5bgY5PHVdgD2qhDuyd2PKJ\",\"7A9ds4xSHgSs4Twkm4r6usaQtyhHoqmA2mF3XCZoBedu\",\"D8x497UmxGRKjJPncVLJc6M4idostq8MGMrX8mFAcUVG\",\"8T3wJxFzhh3xsNzgNWnAHj3e7wtPuXyWq9PNyYyiQMNk\",\"HL81qSsskotftWTbvYZW44MoEcZy4UrhBSaH2squjPQG\",\"5Emv7U4MJy1t4YmBffmK8XWBXnqGU2vzRio1fy91L9C9\"],\"receiptIds\":[\"r0cwo\",\"r0cxu\",\"r0cyi\",\"r0cz6\",\"r0czr\"]},\"security\":{\"level\":\"safe\",\"safeLike\":true,\"highRisk\":[],\"otherHits\":[],\"receiptIds\":[\"r000i\"]},\"tags\":[\"trending\"],\"tagReceiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"],\"candleSource\":\"token\",\"errors\":[]},\"verdict\":{\"classification\":\"WATCH\",\"reasons\":[\"Not met: age 48h to 21 days (1414.1h)\"],\"missing\":[],\"checks\":[{\"rule\":\"security level is safe-like\",\"passed\":true,\"detail\":\"CMC level: safe\",\"receiptIds\":[\"r000i\"]},{\"rule\":\"no high-risk security hit\",\"passed\":true,\"detail\":\"none reported\",\"receiptIds\":[\"r000i\"]},{\"rule\":\"largest single remove in 24h is at most 30% of liquidity\",\"passed\":true,\"detail\":\"3.8% ($2,170)\",\"receiptIds\":[\"r0cwo\",\"r0cxu\",\"r0cyi\",\"r0cz6\",\"r0czr\",\"r0aie\"]},{\"rule\":\"pool is at least 24h old\",\"passed\":true,\"detail\":\"age 1414.1h\",\"receiptIds\":[\"r0aie\"]},{\"rule\":\"turnover is at most 20x per day\",\"passed\":true,\"detail\":\"1.7x\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"24h price change is at most +100%\",\"passed\":true,\"detail\":\"25.0%\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"not on the new or trending list while under 48h old\",\"passed\":true,\"detail\":\"tagged trending\",\"receiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"]},{\"rule\":\"age 48h to 21 days\",\"passed\":false,\"detail\":\"1414.1h\",\"receiptIds\":[\"r0aie\"]},{\"rule\":\"turnover 1.5x to 8x\",\"passed\":true,\"detail\":\"1.7x\",\"receiptIds\":[\"r0cwm\"]},{\"rule\":\"hourly volatility (48h) at most 15%\",\"passed\":true,\"detail\":\"9.7%\",\"receiptIds\":[\"r0cws\"]},{\"rule\":\"35% to 70% below the 14-day high\",\"passed\":true,\"detail\":\"59.5%\",\"receiptIds\":[\"r0cws\"]},{\"rule\":\"at least 3 repeat LPs, or 24h LP net flow not negative\",\"passed\":true,\"detail\":\"11 repeat LPs, net flow -$86,027 over 14.6h of history\",\"receiptIds\":[\"r0cwo\",\"r0cxu\",\"r0cyi\",\"r0cz6\",\"r0czr\",\"r0aie\",\"r0cwo\",\"r0cxu\",\"r0cyi\",\"r0cz6\",\"r0czr\"]}]},\"score\":{\"total\":92,\"max\":100,\"parts\":[{\"name\":\"Turnover in band\",\"max\":30,\"points\":30,\"detail\":\"1.7x per day\"},{\"name\":\"Hourly volatility in band\",\"max\":20,\"points\":20,\"detail\":\"9.7%\"},{\"name\":\"Cooled from the 14-day high\",\"max\":15,\"points\":15,\"detail\":\"60% below\"},{\"name\":\"Repeat LPs and LP net flow\",\"max\":20,\"points\":12,\"detail\":\"11 repeat LPs, net flow negative\"},{\"name\":\"Holder trend (7d)\",\"max\":10,\"points\":10,\"detail\":\"69.2%\"},{\"name\":\"Safety\",\"max\":5,\"points\":5,\"detail\":\"CMC level safe\"}]}},{\"pool\":{\"address\":\"zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX\",\"name\":\"STONK/wSOL\",\"chain\":\"solana\",\"dex\":\"meteora-dlmm\",\"kind\":\"RUNNER\",\"target\":{\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"symbol\":\"STONK\",\"name\":\"STONK\"},\"quote\":{\"address\":\"So11111111111111111111111111111111111111112\",\"symbol\":\"wSOL\",\"name\":\"Wrapped SOL\"},\"targetIsBase\":true,\"priceUsd\":{\"value\":0.04941958568027682,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwl\"]},\"change24h\":{\"value\":1.77,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwl\"]},\"liquidity\":{\"value\":455800.854104903,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwl\"]},\"volume24h\":{\"value\":1193581.7528133614,\"unit\":\"usd\",\"label\":\"LIVE\",\"receiptIds\":[\"r0cwl\"]},\"turnover\":{\"value\":2.6186474686566896,\"unit\":\"x\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cwl\"],\"note\":\"24h volume / liquidity (CMC-native proxy for fee/TVL)\"},\"suspect\":null,\"receiptIds\":[\"r0cwl\"]},\"enrichment\":{\"ageHours\":{\"value\":2805.974713888889,\"unit\":\"hours\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0akx\"]},\"hourlyVol\":{\"value\":2.673249900780891,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxs\"],\"note\":\"from token candles, not this pool\"},\"drawdown\":{\"value\":36.278008267967095,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxs\"],\"note\":\"from token candles, not this pool\"},\"change24h\":{\"value\":-2.8022713162175306,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0cxs\"],\"note\":\"from token candles, not this pool\"},\"holders\":{\"value\":115741,\"unit\":\"count\",\"label\":\"CACHED\",\"receiptIds\":[\"r0akp\"]},\"holderTrend\":{\"value\":3.0436292095822326,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0029\"],\"note\":\"change in holders over the last 7 daily points\"},\"flow\":{\"adds\":341,\"removes\":123,\"addUsd\":415691.00192678225,\"removeUsd\":103545.24615663603,\"netUsd\":312145.7557701462,\"makers\":45,\"largestRemoveUsd\":7794.590311220046,\"largestRemovePct\":1.7492840146855801,\"coverageHours\":14.233047222222222,\"complete\":false,\"sharedPools\":1,\"receiptIds\":[\"r0cxq\",\"r0cyc\",\"r0cz0\",\"r0czj\",\"r0d00\",\"r0akx\"]},\"repeat\":{\"present\":7,\"netUsd24h\":371281.20996992086,\"wallets\":[\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\",\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"7ietYnDqKt7ydC8dXpABwtGzJCrtc1s2Jo77eQVqdaRk\",\"8ryctvNwpJTuuap3wuNTfcyEx4DjSuXvhGXSDHNaU8sQ\",\"DNoN1sgk6f3s5WAwUwriaJYt9Vwpe2WRtHggrL9DAHcv\",\"D96kmD2FjJUvihSPAzQzh75ieKKBszx3hVsv6sjq25Ua\",\"AEBHahxTVz4GyLaiDKjuyS7TfcqhPDKwBGCRaCn1qASD\"],\"receiptIds\":[\"r0cxq\",\"r0cyc\",\"r0cz0\",\"r0czj\",\"r0d00\"]},\"security\":{\"level\":\"safe\",\"safeLike\":true,\"highRisk\":[],\"otherHits\":[],\"receiptIds\":[\"r0028\"]},\"tags\":[\"trending\"],\"tagReceiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"],\"candleSource\":\"token\",\"errors\":[]},\"verdict\":{\"classification\":\"WATCH\",\"reasons\":[\"Not met: age 48h to 21 days (2806.0h)\"],\"missing\":[],\"checks\":[{\"rule\":\"security level is safe-like\",\"passed\":true,\"detail\":\"CMC level: safe\",\"receiptIds\":[\"r0028\"]},{\"rule\":\"no high-risk security hit\",\"passed\":true,\"detail\":\"none reported\",\"receiptIds\":[\"r0028\"]},{\"rule\":\"largest single remove in 24h is at most 30% of liquidity\",\"passed\":true,\"detail\":\"1.7% ($7,795)\",\"receiptIds\":[\"r0cxq\",\"r0cyc\",\"r0cz0\",\"r0czj\",\"r0d00\",\"r0akx\"]},{\"rule\":\"pool is at least 24h old\",\"passed\":true,\"detail\":\"age 2806.0h\",\"receiptIds\":[\"r0akx\"]},{\"rule\":\"turnover is at most 20x per day\",\"passed\":true,\"detail\":\"2.6x\",\"receiptIds\":[\"r0cwl\"]},{\"rule\":\"24h price change is at most +100%\",\"passed\":true,\"detail\":\"1.8%\",\"receiptIds\":[\"r0cwl\"]},{\"rule\":\"not on the new or trending list while under 48h old\",\"passed\":true,\"detail\":\"tagged trending\",\"receiptIds\":[\"r0cwi\",\"r0cwj\",\"r0cwk\"]},{\"rule\":\"age 48h to 21 days\",\"passed\":false,\"detail\":\"2806.0h\",\"receiptIds\":[\"r0akx\"]},{\"rule\":\"turnover 1.5x to 8x\",\"passed\":true,\"detail\":\"2.6x\",\"receiptIds\":[\"r0cwl\"]},{\"rule\":\"hourly volatility (48h) at most 15%\",\"passed\":true,\"detail\":\"2.7%\",\"receiptIds\":[\"r0cxs\"]},{\"rule\":\"35% to 70% below the 14-day high\",\"passed\":true,\"detail\":\"36.3%\",\"receiptIds\":[\"r0cxs\"]},{\"rule\":\"at least 3 repeat LPs, or 24h LP net flow not negative\",\"passed\":true,\"detail\":\"7 repeat LPs, net flow $312,146 over 14.2h of history\",\"receiptIds\":[\"r0cxq\",\"r0cyc\",\"r0cz0\",\"r0czj\",\"r0d00\",\"r0akx\",\"r0cxq\",\"r0cyc\",\"r0cz0\",\"r0czj\",\"r0d00\"]}]},\"score\":{\"total\":79.5,\"max\":100,\"parts\":[{\"name\":\"Turnover in band\",\"max\":30,\"points\":30,\"detail\":\"2.6x per day\"},{\"name\":\"Hourly volatility in band\",\"max\":20,\"points\":3.4,\"detail\":\"2.7%\"},{\"name\":\"Cooled from the 14-day high\",\"max\":15,\"points\":13.1,\"detail\":\"36% below\"},{\"name\":\"Repeat LPs and LP net flow\",\"max\":20,\"points\":20,\"detail\":\"7 repeat LPs, net flow not negative\"},{\"name\":\"Holder trend (7d)\",\"max\":10,\"points\":8,\"detail\":\"3.0%\"},{\"name\":\"Safety\",\"max\":5,\"points\":5,\"detail\":\"CMC level safe\"}]}}],\"receiptIds\":[\"r0cwl\",\"r0cwm\",\"r0cwn\",\"r0cwi\",\"r0cwj\",\"r0cwk\"],\"receipts\":[{\"id\":\"r0cwm\",\"endpoint\":\"/v4/dex/spot-pairs/latest\",\"method\":\"GET\",\"params\":{\"network_slug\":\"solana\",\"dex_slug\":\"meteora-dlmm\",\"sort\":\"volume_24h\",\"sort_dir\":\"desc\",\"limit\":100,\"liquidity_min\":20000,\"volume_24h_min\":50000,\"scroll_id\":\"MTAw\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:48.396Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":674,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:48.452Z\",\"latencyMs\":780,\"cache\":\"live\",\"sha256\":\"cc8849fda4e77e26276f35335ea263d2407f314b192b161111d4cc2b687cade8\",\"excerpt\":\"{\\\"data\\\":[{\\\"quote\\\":[{\\\"convert_id\\\":\\\"2781\\\",\\\"price\\\":0.9999018282572928,\\\"price_by_quote_asset\\\":0.001480740838055283,\\\"last_updated\\\":\\\"2026-12-07T08:47:34.000Z\\\",\\\"volume_24h\\\":159535.201714725312027654,\\\"percent_change_price_1h\\\":-0.0001,\\\"percent_change_price_24h\\\":0.0001,\\\"liquidity\\\":806710.082668357311920011,\\\"fully_diluted_value\\\":8162587784.960146805041442255616}],\\\"scroll_id\\\":\\\"MjAw\\\",\\\"contract_address\\\":\\\"CGYxcqLiJEoYapZrU7uVGBGfEE15pXDV4mB9AQ8Fsuff\\\",\\\"name\\\":\\\"USDC/tKalshi\\\",\\\"base_asset_id\\\":null,\\\"base_asset_ucid\\\":\\\"3408\\\",\\\"base_asset_name\\\":\\\"USD Coin\\\",\\\"base_asset_symbol\\\":\\\"USDC\\\",\\\"base_asset_contract_address\\\":\\\"EPjFW\"},{\"id\":\"r0ak4\",\"endpoint\":\"/v1/dex/token/pools\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"size\":100},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:52.466Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":214,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:52.774Z\",\"latencyMs\":698,\"cache\":\"live\",\"sha256\":\"807f572a3d624d969b00e8fb53ce7537a24de187ad4ce8ad2842194e0e4fa2e7\",\"excerpt\":\"{\\\"data\\\":[{\\\"addr\\\":\\\"Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr\\\",\\\"v24\\\":\\\"638738.362937776146710665\\\",\\\"pubAt\\\":\\\"1791337470000\\\",\\\"t0\\\":{\\\"addr\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"lg\\\":\\\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Faxiomtrading-v2.axiom-cdn.io%2FBoUkJMzJqhGjGq84D79NhmkWgvcyzmS7A8vjEkMdBAGS.webp\\\",\\\"n\\\":\\\"Claudia\\\",\\\"sym\\\":\\\"CLAUDIA\\\",\\\"liq\\\":\\\"22619636.258721\\\",\\\"liqUsd\\\":\\\"239447.33214972675102931\\\"},\\\"t1\\\":{\\\"addr\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"lg\\\":\\\"https://dex-static.sintral.io/token-logo/16/So11111111111111111111111111111111111111\"},{\"id\":\"r0cxp\",\"endpoint\":\"/v1/k-line/candles\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"interval\":\"1h\",\"unit\":\"usd\",\"limit\":336,\"from\":1795423728774,\"to\":1796633328774},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:51.604Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":192,\"credit_count\":4},\"fetchedAt\":\"2026-12-07T08:48:52.173Z\",\"latencyMs\":1300,\"cache\":\"live\",\"sha256\":\"32d9f99b23f347b01b2708e31ef17f3bdf77171af3a3b96c79f2f8d4916f3067\",\"excerpt\":\"{\\\"data\\\":[[0.010637395015071565217259706385840915,0.010764039886769504408096369804700876,0.010245933899016036764526988973681008,0.010256011092424399423834315046788151,31916.39992726188106723474,1795424400000,148],[0.010256011092424399423834315046788151,0.010432098704290296864476369520384498,0.009959599539265755657207421739130435,0.010013040592325811515324572805716684,33505.62007150371194639608,1795428000000,null],[0.010013040592325811515324572805716684,0.010090669585714675085151525269243594,0.009747599191827675817496406097198021,0.009747599191827675817496406097198021,43758.40721036738496703501,\"},{\"id\":\"r0akm\",\"endpoint\":\"/v1/dex/holders/count\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:53.132Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":713,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:53.278Z\",\"latencyMs\":909,\"cache\":\"live\",\"sha256\":\"2936d83473a7f3c08c5007c30439dc79b4708370cba26e7f8b085ef99330687a\",\"excerpt\":\"{\\\"data\\\":{\\\"platformId\\\":16,\\\"count\\\":\\\"18002\\\",\\\"tokenAddress\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\"},\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T07:48:53.132Z\\\",\\\"error_code\\\":\\\"0\\\",\\\"error_message\\\":\\\"\\\",\\\"elapsed\\\":713,\\\"credit_count\\\":1}}\"},{\"id\":\"r002f\",\"endpoint\":\"/v1/dex/holders/trend/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"interval\":\"1d\",\"from\":1796010528978,\"to\":1796615328978,\"limit\":7},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:51.886Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":170,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:52.172Z\",\"latencyMs\":501,\"cache\":\"live\",\"sha256\":\"a37fdb2e809782591bb4df2dfdea4b9b922c39441bdafe5c14ec8fcba9f65f85\",\"excerpt\":\"{\\\"data\\\":[{\\\"ts\\\":\\\"1796083200000\\\",\\\"endTs\\\":\\\"1796169600000\\\",\\\"platform\\\":16,\\\"tokenAddress\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"holders\\\":\\\"17695\\\",\\\"holdingRatioOfTop100\\\":\\\"0.6239023789\\\",\\\"holdingRatioOfTop50\\\":\\\"0.4815323557\\\",\\\"holdingRatioOfTop10\\\":\\\"0.2039559018\\\",\\\"totalBalanceOfTop100\\\":\\\"590343877.621753\\\",\\\"totalBalanceOfTop50\\\":\\\"455631662.3824\\\",\\\"totalBalanceOfTop10\\\":\\\"192985508.641234\\\",\\\"biggerThan10DHolders\\\":\\\"5788\\\",\\\"avgBalanceAllHolders\\\":\\\"51547.448233870528397853\\\",\\\"avgBalanceOfTop100\\\":\\\"5903438.77621753\\\",\\\"tagHolder\\\":\\\"[{\\\\\\\"tag\\\\\\\":\\\\\\\"tag_dev\\\\\\\",\\\\\\\"tb\\\\\\\":0,\\\\\\\"hr\\\\\\\":0E-18,\\\\\\\"hc\\\\\\\":\\\\\\\"0\\\\\\\"},{\\\\\\\"tag\\\\\\\":\\\\\\\"tag_sniper\\\\\\\",\\\\\\\"\"},{\"id\":\"r0cxm\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:51.650Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":238,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:52.075Z\",\"latencyMs\":902,\"cache\":\"live\",\"sha256\":\"4eab42499c2bec05e850ff26a5f0f8ed23a8e0c1938b7c14cca53f932409174f\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTURNeE1qTXdNREFzTkRjNE16Z3pNVGs1TERRek1pdzROalF3TWpBc01USTRPRGN6TWpBNU5EbGQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796631390000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"CLAUDIA\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":-1.714605957,\\\"tu\\\":-106.462839712676441653,\\\"m\\\":\\\"D8EFmW7TbER1E3f9Yd7jYdLjKQg3P8A9vpjXxjH5XmXL\\\",\\\"txn\\\":\\\"514ykGBxG7yfZhYKhT4QRiB1d46a1DNUdmuGJkShqZfLp6Lvy7c67oJnCYrb3rzPWDLnnhGnE5J7ZsauFzso4C8N\\\",\\\"h\\\":\\\"478515742\\\",\\\"txId\\\":\\\"145\\\",\\\"lg\"},{\"id\":\"r0cy8\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkyTURNeE1qTXdNREFzTkRjNE16Z3pNVGs1TERRek1pdzROalF3TWpBc01USTRPRGN6TWpBNU5EbGQ=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:52.533Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":217,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:52.879Z\",\"latencyMs\":609,\"cache\":\"live\",\"sha256\":\"4468bbbe90b5f4c1efffccb86af8bd1afa80e48de8e179d2a1a9120a377b92f4\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxTnpRek9UWXdNREFzTkRjNE1qUTROVFUwTERJMUxEVXdNRFF3TERRM01qUTNNRFk0TmpFMVhRPT0=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796603123000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"CLAUDIA\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":-67865.642823,\\\"a1\\\":-25.130911442,\\\"tu\\\":-2204.609324952190942331,\\\"m\\\":\\\"8njej3ouWwKoYEaPXTv9NWFFiFybgkfjaKeJdgcqbatr\\\",\\\"txn\\\":\\\"2byRvVAq1QHHgCXeJCAemjDTSjpkGwKrJVc7HDZGAWjoqzSoKpFdY8of8ZsozZFWSNYaj3277oAXHYjMuGmVdhk6\\\",\\\"h\\\":\\\"478383199\\\",\\\"t\"},{\"id\":\"r0cyu\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkxTnpRek9UWXdNREFzTkRjNE1qUTROVFUwTERJMUxEVXdNRFF3TERRM01qUTNNRFk0TmpFMVhRPT0=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:53.293Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":258,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:54.675Z\",\"latencyMs\":1703,\"cache\":\"live\",\"sha256\":\"0dc9311eaf144bb077e7432019023bc9afc19271bf980655a5a2ab20e13c7c1f\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxTlRnMU1qSXdNREFzTkRjNE1UYzBNekkzTERFeE5Dd3lNamd3TURBc01USTBOVFUyTkRZNE9ESTFYUT09\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796574375000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"CLAUDIA\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":-0.000191,\\\"a1\\\":-8.682904031,\\\"tu\\\":-541.945856088309906337,\\\"m\\\":\\\"5MUKqAJdWD4bSQydbKCde6KpybZPruE2adjgybiHiKDC\\\",\\\"txn\\\":\\\"kAtUZUbRdio5nWEqxCZAQRKurFRr5gajXSAgUAaQ7nr9ycimC4D7zhSAUi5EH1fCVZp4CPMZa56Hv32jAdSrqUj\\\",\\\"h\\\":\\\"478248454\\\",\\\"txId\"},{\"id\":\"r0czk\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkxTlRnMU1qSXdNREFzTkRjNE1UYzBNekkzTERFeE5Dd3lNamd3TURBc01USTBOVFUyTkRZNE9ESTFYUT09\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:55.269Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":249,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:55.473Z\",\"latencyMs\":695,\"cache\":\"live\",\"sha256\":\"9aa8e85f7dca9e3f89d0f4c414630e559b05aefd6a773a7a8a99c0c8c77c6e59\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxTkRNNU9UTXdNREFzTkRjNE1UQTJNalkzTERJekxEUTJNRGd3TERjM016RXhPRE0xTlRNeVhRPT0=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796557780000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"CLAUDIA\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":-2.109317,\\\"tu\\\":-126.714595293850404795,\\\"m\\\":\\\"2GmvjT5puC5gKeUDfK1EwP9ZJrEh2KYmWmqJFUT5gw8V\\\",\\\"txn\\\":\\\"4chY2f8jHNEDYyeZgAmtFW26Wk8MTmbZ1TaG9djVZgzKNsv5q8uomdtq2LTsC1UjabdNqRBuY7iJhzZD4RbG4p6d\\\",\\\"h\\\":\\\"478170861\\\",\\\"txId\\\":\\\"236\\\",\\\"lgid\\\"\"},{\"id\":\"r0d05\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkxTkRNNU9UTXdNREFzTkRjNE1UQTJNalkzTERJekxEUTJNRGd3TERjM016RXhPRE0xTlRNeVhRPT0=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:55.951Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":333,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:56.273Z\",\"latencyMs\":796,\"cache\":\"live\",\"sha256\":\"d869313c1d3c36465a565685423c0ef55311200f042a84a96eb590998faa5ebd\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxTWprME5UQXdNREFzTkRjNE1ETTRNRGN5TERFNE5Dd3pOamd3TWpBc05URTFOREl4TXpNd05UUmQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796542681000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"CLAUDIA\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":11098.373746,\\\"a1\\\":0,\\\"tu\\\":113.466370720872743587,\\\"m\\\":\\\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\\\",\\\"txn\\\":\\\"35W4cQnDJNKaWpEhGQJ8VSLaJhtYWTYUhG6XqfZVaPAAxQ6Px29pRoVZ2tjPxhWE4ApMvRLtfGCc4wFZTjFrrbQJ\\\",\\\"h\\\":\\\"478100149\\\",\\\"txId\\\":\\\"51\\\",\\\"lgid\\\":\\\"\"},{\"id\":\"r002b\",\"endpoint\":\"/v1/dex/security/detail\",\"method\":\"GET\",\"params\":{\"platformName\":\"solana\",\"address\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:51.891Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":176,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:52.074Z\",\"latencyMs\":505,\"cache\":\"live\",\"sha256\":\"a96ea83850a0bb44914ba24c008d1545b34154c5203bb8edd3ba56b190275793\",\"excerpt\":\"{\\\"data\\\":[{\\\"platformName\\\":\\\"Solana\\\",\\\"platformId\\\":16,\\\"tokenContractAddress\\\":\\\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\\\",\\\"securityLevel\\\":\\\"safe\\\",\\\"categoryLevel\\\":\\\"safe\\\",\\\"extra\\\":{\\\"isFlaggedByVendor\\\":false,\\\"isVerified\\\":true,\\\"isReported\\\":false,\\\"source\\\":\\\"W3W\\\"},\\\"securityItems\\\":[{\\\"code\\\":\\\"Honeypot Risk Not Found\\\",\\\"riskCode\\\":\\\"honeypot\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":false,\\\"order\\\":12,\\\"des\\\":\\\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\\\",\\\"groupId\\\":\\\"TRADE_RISK\\\"},{\\\"code\\\":\\\"Unusual Buy Tax Not Found\\\",\\\"riskCode\\\":\\\"unusual_buy_tax\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":fa\"},{\"id\":\"r0cwi\",\"endpoint\":\"/v1/dex/new/list\",\"method\":\"POST\",\"params\":{\"body\":{\"platformIds\":\"16\",\"interval\":\"24h\",\"pageSize\":100}},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:46.430Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":202,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:46.544Z\",\"latencyMs\":452,\"cache\":\"live\",\"sha256\":\"8427507926a1cbd55b455f671d85a67b45c93d7dd9cad2f1918a8ae2270e9b17\",\"excerpt\":\"{\\\"data\\\":{\\\"leaderboardList\\\":[{\\\"n\\\":\\\"Life Before AI\\\",\\\"sym\\\":\\\"LIFE\\\",\\\"addr\\\":\\\"Hg8URkVVSVUFGWRtSGBh9Qfi6iAjT6ipMX96Qdwgpump\\\",\\\"plt\\\":\\\"Solana\\\",\\\"pid\\\":16,\\\"pdex\\\":\\\"Solana\\\",\\\"pcid\\\":5426,\\\"web\\\":\\\"https://x.com/search?q=life%20before%20ai&src=typed_query&f=top\\\",\\\"tw\\\":\\\"https://x.com/closed020v/status/2129860524338729318\\\",\\\"lg\\\":\\\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Fedge.uxento.io%2Fimage%2FBwS1TQzoKYeAhJGXW31mfWYyogyAbKmPqyJuZqEbLhRG\\\",\\\"pubAt\\\":\\\"1796633299000\\\",\\\"mcap\\\":\\\"2758.839880109729919455\\\",\\\"liqUsd\\\":\\\"965.360924490721032015\\\",\\\"p\\\":\\\"0.00000275883988011\\\",\\\"pt\\\":\\\"1796633308\"},{\"id\":\"r0cwj\",\"endpoint\":\"/v1/dex/tokens/trending/list\",\"method\":\"POST\",\"params\":{\"body\":{\"platformIds\":\"16\",\"interval\":\"24h\",\"pageSize\":100}},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:46.571Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":344,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:46.629Z\",\"latencyMs\":538,\"cache\":\"live\",\"sha256\":\"aebba2bc45183dba0196f6355b878f51ac254a2ed90ccdf117641ca3178ece7d\",\"excerpt\":\"{\\\"data\\\":{\\\"total\\\":319,\\\"currentPage\\\":1,\\\"pageSize\\\":100,\\\"nextPageIndex\\\":\\\"2\\\",\\\"version\\\":\\\"1796633280\\\",\\\"leaderboardList\\\":[{\\\"n\\\":\\\"Zcash\\\",\\\"sym\\\":\\\"ZEC\\\",\\\"addr\\\":\\\"A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS\\\",\\\"plt\\\":\\\"Solana\\\",\\\"pid\\\":16,\\\"pdex\\\":\\\"Solana\\\",\\\"pcid\\\":5426,\\\"lg\\\":\\\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Fipfs.sintral.me%2Fcdn-cgi%2Fimage%2Fwidth%3D480%2Cquality%3D100%2Cformat%3Dwebp%2Furl%2Fhttps%253A%252F%252Farweave.net%252FQSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho\\\",\\\"pubAt\\\":\\\"1760128263000\\\",\\\"lchAt\\\":\\\"1796545533000\\\",\\\"mcap\\\":\\\"84549832.671180281380058375\\\",\\\"liqU\"},{\"id\":\"r0cwk\",\"endpoint\":\"/v1/dex/gainer-loser/list\",\"method\":\"POST\",\"params\":{\"body\":{\"platformIds\":\"16\",\"interval\":\"24h\",\"pageSize\":100}},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:46.558Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":211,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:46.669Z\",\"latencyMs\":577,\"cache\":\"live\",\"sha256\":\"ca97bef8e5db12868346661b111310c72a97687ecff367c24584024aa8c7a890\",\"excerpt\":\"{\\\"data\\\":{\\\"leaderboardList\\\":[{\\\"n\\\":\\\"Datacat\\\",\\\"sym\\\":\\\"Datacat\\\",\\\"addr\\\":\\\"58UJFeBPfwKfq7ekAup4f3v5WNjFiyZrfCJPK6dvGruB\\\",\\\"plt\\\":\\\"Solana\\\",\\\"pid\\\":16,\\\"pdex\\\":\\\"Solana\\\",\\\"pcid\\\":5426,\\\"web\\\":\\\"\\\",\\\"tw\\\":\\\"https://x.com/ocd67_/status/2124933864053211418\\\",\\\"tg\\\":\\\"\\\",\\\"lg\\\":\\\"https://bin.bnbstatic.com/images/web3-data/public/token/logos/931101CA9658A574EAAC12F158988377.webp\\\",\\\"pubAt\\\":\\\"1796574564000\\\",\\\"mcap\\\":\\\"1154267228757.718434026699876535\\\",\\\"liqUsd\\\":\\\"0.002951296123971935\\\",\\\"p\\\":\\\"1154.289090338695260664\\\",\\\"pt\\\":\\\"1796577927000\\\",\\\"v24h\\\":\\\"102078.979281888626692064\\\",\\\"t24h\\\":\\\"3817\\\",\\\"ch24h\\\":\\\"193442793.1591\\\",\\\"sts\\\":[{\\\"tp\\\":\\\"5m\\\",\\\"vu\\\":\\\"0\\\",\\\"txs\\\":\"},{\"id\":\"r0aie\",\"endpoint\":\"/v1/dex/token/pools\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"size\":100},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:49.542Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":327,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:49.578Z\",\"latencyMs\":428,\"cache\":\"live\",\"sha256\":\"20d6948f52db1acb9519ae9a08d44ed8266167fa509c91a30ba60d5a28ec1438\",\"excerpt\":\"{\\\"data\\\":[{\\\"addr\\\":\\\"cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn\\\",\\\"v24\\\":\\\"521017.63981649630746171\\\",\\\"pubAt\\\":\\\"1791521287000\\\",\\\"t0\\\":{\\\"addr\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"lg\\\":\\\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/ipfs/QmeSb1jSEdArSiaok3etUwsUApSDZYDmCZGxYx2sVLVdbA\\\",\\\"n\\\":\\\"Quantum Inu\\\",\\\"sym\\\":\\\"QI\\\",\\\"liq\\\":\\\"60671071.099882\\\",\\\"liqUsd\\\":\\\"52373.759880908202475\\\"},\\\"t1\\\":{\\\"addr\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"lg\\\":\\\"https://dex-static.sintral.io/token-logo/16/So11111111111111111111111111111111111111112/1766048405124.jpeg\\\",\\\"n\\\":\\\"Wrapped SOL\\\",\\\"sym\\\":\\\"wSOL\"},{\"id\":\"r0cws\",\"endpoint\":\"/v1/k-line/candles\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"interval\":\"1h\",\"unit\":\"usd\",\"limit\":336,\"from\":1795423728738,\"to\":1796633328738},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:49.157Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":330,\"credit_count\":4},\"fetchedAt\":\"2026-12-07T08:48:49.274Z\",\"latencyMs\":536,\"cache\":\"live\",\"sha256\":\"9563176c3bc3f5fb93672e8d3a05509102f2ac5f0229b8a66a885353ae58846e\",\"excerpt\":\"{\\\"data\\\":[[0.000140317786180020437849850298935810,0.000144592534597764957639314692310089,0.000132412581496589540705035020714153,0.000133668291754341152315709777807170,4023.18143799625585896614,1795420800000,null],[0.000133668291754341152315709777807170,0.000137957636987854013238580968257228,0.000126884862758987011004096235738611,0.000130624529969324354705678286629219,1419.24203155544339415457,1795424400000,58],[0.000130624529969324354705678286629219,0.000134540727316992832425482079125811,0.000121004855616665726718716954161853,0.000123269671257707501800816822352535,2088.02626228967179385814,1795\"},{\"id\":\"r0aij\",\"endpoint\":\"/v1/dex/holders/count\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:49.630Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":272,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:49.674Z\",\"latencyMs\":523,\"cache\":\"live\",\"sha256\":\"7e030a6bb8637362079ec486c42209da90bc47422a07b0e292970a1b74fb3d56\",\"excerpt\":\"{\\\"data\\\":{\\\"platformId\\\":16,\\\"count\\\":\\\"10105\\\",\\\"tokenAddress\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\"},\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T07:48:49.630Z\\\",\\\"error_code\\\":\\\"0\\\",\\\"error_message\\\":\\\"\\\",\\\"elapsed\\\":272,\\\"credit_count\\\":1}}\"},{\"id\":\"r000q\",\"endpoint\":\"/v1/dex/holders/trend/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"interval\":\"1d\",\"from\":1796010528961,\"to\":1796615328961,\"limit\":7},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:49.636Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":186,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:49.971Z\",\"latencyMs\":1010,\"cache\":\"live\",\"sha256\":\"93cb0b90d783fe093bb75f913953269e23ab26440f2b143303d3b455f75a798c\",\"excerpt\":\"{\\\"data\\\":[{\\\"ts\\\":\\\"1796083200000\\\",\\\"endTs\\\":\\\"1796169600000\\\",\\\"platform\\\":16,\\\"tokenAddress\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"holders\\\":\\\"6015\\\",\\\"holdingRatioOfTop100\\\":\\\"0.8327025197\\\",\\\"holdingRatioOfTop50\\\":\\\"0.6972079531\\\",\\\"holdingRatioOfTop10\\\":\\\"0.3849193481\\\",\\\"totalBalanceOfTop100\\\":\\\"793247729.105767\\\",\\\"totalBalanceOfTop50\\\":\\\"664173114.007874\\\",\\\"totalBalanceOfTop10\\\":\\\"366681247.523159\\\",\\\"biggerThan10DHolders\\\":\\\"510\\\",\\\"avgBalanceAllHolders\\\":\\\"135814.625586448379052369\\\",\\\"avgBalanceOfTop100\\\":\\\"7932477.29105767\\\",\\\"tagHolder\\\":\\\"[{\\\\\\\"tag\\\\\\\":\\\\\\\"tag_dev\\\\\\\",\\\\\\\"tb\\\\\\\":0,\\\\\\\"hr\\\\\\\":0E-18,\\\\\\\"hc\\\\\\\":\\\\\\\"0\\\\\\\"},{\\\\\\\"tag\\\\\\\":\\\\\\\"tag_sniper\\\\\\\",\\\\\"},{\"id\":\"r0cwo\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128738,\"endTime\":1796633328738},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:49.071Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":242,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:49.116Z\",\"latencyMs\":377,\"cache\":\"live\",\"sha256\":\"268e6e4a39bbbc55b960d5b52234c741ecd6f7c3bf22c49d969502b813159083\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTURVNU1EQXdNREFzTkRjNE16azJNalF6TERRd05TdzRNVEF3TkRBc01UTXpNVFEyTmpNMk5qUTVYUT09\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796632462000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"QI\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":4.553965358,\\\"tu\\\":284.176426915363886803,\\\"m\\\":\\\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\\\",\\\"txn\\\":\\\"22rYbNnQ8MDqWnaggHtxe4aJPHtUn9ZcKSzU9RykJEavAja1p56mcWQpfvSuXmE73vcvLC6cRAbawQz4UFLDmkRD\\\",\\\"h\\\":\\\"478520801\\\",\\\"txId\\\":\\\"313\\\",\\\"lgid\\\":\\\"6\"},{\"id\":\"r0cxu\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128738,\"endTime\":1796633328738,\"lastId\":\"AVd6RTNPVFkyTURVNU1EQXdNREFzTkRjNE16azJNalF6TERRd05TdzRNVEF3TkRBc01UTXpNVFEyTmpNMk5qUTVYUT09\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:52.074Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":260,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:52.370Z\",\"latencyMs\":696,\"cache\":\"live\",\"sha256\":\"5ff3ddc3bc862e6026820997f0f23e35a5b9a9ceef971addadf97cb36df3776c\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTURJeU1UUXdNREFzTkRjNE16YzRPVE16TERreUxERTROREF5TUN3eE1UVTVOalkyTmpRME1qbGQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796605899000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"QI\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":-7.14869015,\\\"tu\\\":-433.857840385153754229,\\\"m\\\":\\\"AEz37QhKWHnVNZS5ZdDFiSwZXuMHwcEskMVBENZZcWTi\\\",\\\"txn\\\":\\\"2hnWYEj3cVw1CCtCzibtm57Cmve3zme1G1Rf9Um71FkZMK3TLdacRL6fnLDZat7Ps75SW1yBuAEH4zMbkNkZoZHN\\\",\\\"h\\\":\\\"478396240\\\",\\\"txId\\\":\\\"301\\\",\\\"lgid\\\":\\\"6\"},{\"id\":\"r0cyi\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128738,\"endTime\":1796633328738,\"lastId\":\"AVd6RTNPVFkyTURJeU1UUXdNREFzTkRjNE16YzRPVE16TERreUxERTROREF5TUN3eE1UVTVOalkyTmpRME1qbGQ=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:52.886Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":269,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:53.174Z\",\"latencyMs\":703,\"cache\":\"live\",\"sha256\":\"6eedd88f76f86379ceee7a2f89ad888774c0d02f0f1b5d39e26a13c68c98012d\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxT1RnNE5ESXdNREFzTkRjNE16WXpNVEUyTERNMU5pdzNNVEl3TWpBc09UZzNPRFkzTURrd01EQmQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796602037000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"QI\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":5.208576933,\\\"tu\\\":318.448159513076618566,\\\"m\\\":\\\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\\\",\\\"txn\\\":\\\"54CrkoGbKCBD2QoCrtTBciYMyaRWvT1MmVN5wMPZUrgdzAKt2gEAnjSGhszUY84PckkyguSEoCjpaYkdqQvUHpwT\\\",\\\"h\\\":\\\"478378097\\\",\\\"txId\\\":\\\"237\\\",\\\"lgid\\\":\\\"47410\"},{\"id\":\"r0cz6\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128738,\"endTime\":1796633328738,\"lastId\":\"AVd6RTNPVFkxT1RnNE5ESXdNREFzTkRjNE16WXpNVEUyTERNMU5pdzNNVEl3TWpBc09UZzNPRFkzTURrd01EQmQ=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:53.712Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":295,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:54.977Z\",\"latencyMs\":1703,\"cache\":\"live\",\"sha256\":\"58b758525c22ed0e3a1f85c3ad346a2acb04bf3e26c391a3b17892047f0e5e3c\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxT0RNNE5Ea3dNREFzTkRjNE1qa3lPREkyTERFME15d3lPRFl3TURBc01USTBOVFUyTkRjd056TTRYUT09\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796598495000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"QI\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":0,\\\"a1\\\":-3.999969046,\\\"tu\\\":-243.287140093598172853,\\\"m\\\":\\\"8AoUJAUyJs8opQSoyqPzsoXxYfCGhFjA4tkcJZzHWadD\\\",\\\"txn\\\":\\\"3HBHMRTfjxX3C36zy5Wrt5iB7MGjKrZoEYo7vJxftj747cKLXHwazWNWg9zYftit4nXDv3qtGsLLFbySYxC3upcV\\\",\\\"h\\\":\\\"478361486\\\",\\\"txId\\\":\\\"46\\\",\\\"lgid\"},{\"id\":\"r0czr\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128738,\"endTime\":1796633328738,\"lastId\":\"AVd6RTNPVFkxT0RNNE5Ea3dNREFzTkRjNE1qa3lPREkyTERFME15d3lPRFl3TURBc01USTBOVFUyTkRjd056TTRYUT09\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:55.379Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":262,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:55.774Z\",\"latencyMs\":701,\"cache\":\"live\",\"sha256\":\"61fa9bf12e0a51dd2af00dc4739d9f1a0f128d4b3d8d1e9af276031a3a8ffdf2\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxT0RBM01EVXdNREFzTkRjNE1qYzRNRGN3TERZNExERXpOakEyTkN3eE1EY3pOelkzTVRnM09EQmQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796583704000\\\",\\\"tp\\\":\\\"remove\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"QI\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":-23852.034904,\\\"a1\\\":-1.681404443,\\\"tu\\\":-126.579030166330035063,\\\"m\\\":\\\"US8KHWA2718oy29RDk31xv9PbX5uoJYanJr6NSCDM88\\\",\\\"txn\\\":\\\"5agR3SBmMXnrTo7JDtjAwcyr83oKuTK1mAW7e6QQa1FGsfNaRrdjC342VHPD7F1MNDrcMocYeyPV31VZQFRUHCrr\\\",\\\"h\\\":\\\"478292142\\\",\\\"txId\\\":\\\"34\"},{\"id\":\"r000i\",\"endpoint\":\"/v1/dex/security/detail\",\"method\":\"GET\",\"params\":{\"platformName\":\"solana\",\"address\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:49.431Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":179,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:49.576Z\",\"latencyMs\":616,\"cache\":\"live\",\"sha256\":\"5d647ac01c977d8b262268b7d41dee9a5aefce1b8b6da8f4b1305f426df402f9\",\"excerpt\":\"{\\\"data\\\":[{\\\"platformName\\\":\\\"Solana\\\",\\\"platformId\\\":16,\\\"tokenContractAddress\\\":\\\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\\\",\\\"securityLevel\\\":\\\"safe\\\",\\\"categoryLevel\\\":\\\"safe\\\",\\\"extra\\\":{\\\"isFlaggedByVendor\\\":false,\\\"isVerified\\\":true,\\\"isReported\\\":false,\\\"source\\\":\\\"W3W\\\"},\\\"securityItems\\\":[{\\\"code\\\":\\\"Honeypot Risk Not Found\\\",\\\"riskCode\\\":\\\"honeypot\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":false,\\\"order\\\":12,\\\"des\\\":\\\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\\\",\\\"groupId\\\":\\\"TRADE_RISK\\\"},{\\\"code\\\":\\\"Unusual Buy Tax Not Found\\\",\\\"riskCode\\\":\\\"unusual_buy_tax\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":fa\"},{\"id\":\"r0cwl\",\"endpoint\":\"/v4/dex/spot-pairs/latest\",\"method\":\"GET\",\"params\":{\"network_slug\":\"solana\",\"dex_slug\":\"meteora-dlmm\",\"sort\":\"volume_24h\",\"sort_dir\":\"desc\",\"limit\":100,\"liquidity_min\":20000,\"volume_24h_min\":50000},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:46.803Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":573,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:47.569Z\",\"latencyMs\":1477,\"cache\":\"live\",\"sha256\":\"3f927eccd97d1170509cd72db9f7c89be922ea9bc1994f659349cb5ea933bb74\",\"excerpt\":\"{\\\"data\\\":[{\\\"quote\\\":[{\\\"convert_id\\\":\\\"2781\\\",\\\"price\\\":0.995558211628651999741935483870967742,\\\"price_by_quote_asset\\\":0.996805780636458268,\\\"last_updated\\\":\\\"2026-12-06T23:15:03.000Z\\\",\\\"volume_24h\\\":1309918677.689290302503435152,\\\"percent_change_price_1h\\\":0,\\\"percent_change_price_24h\\\":0.0001,\\\"liquidity\\\":20536658.127200914124538582,\\\"fully_diluted_value\\\":930840894783.058242646190677292129032318386705806}],\\\"scroll_id\\\":\\\"MTAw\\\",\\\"contract_address\\\":\\\"HybrA2CRz2g7tCLiNCHzimvAJ2WVfUNxNmbfzaqXxC4D\\\",\\\"name\\\":\\\"\u054d\u0405\u216e\u03a4/U\u0405\u2064DT\\\",\\\"base_asset_id\\\":null,\\\"base_asset_ucid\\\":null,\\\"base_asset_name\\\":\\\"\u054d\u0405\u216e\u03a4\\\",\\\"base_asset_symbol\\\":\\\"\u054d\u0405\u216e\u03a4\\\",\\\"base_a\"},{\"id\":\"r0akx\",\"endpoint\":\"/v1/dex/token/pools\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"size\":100},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:53.763Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":625,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:54.668Z\",\"latencyMs\":1599,\"cache\":\"live\",\"sha256\":\"b852bc29b0127821ed6b2a81e19591bc0c5839a7408d78f8f5353a575180d97f\",\"excerpt\":\"{\\\"data\\\":[{\\\"addr\\\":\\\"7a8xxAJBELDo6P9dikSYctdw6ce8F4mWr3ahcAD8Ao49\\\",\\\"v24\\\":\\\"174152.722124356019017148\\\",\\\"pubAt\\\":\\\"1784833617000\\\",\\\"t0\\\":{\\\"addr\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"lg\\\":\\\"https://s2.coinmarketcap.com/static/img/coins/64x64/42022.png\\\",\\\"n\\\":\\\"STONK\\\",\\\"sym\\\":\\\"STONK\\\",\\\"liq\\\":\\\"8115895.483210139\\\",\\\"liqUsd\\\":\\\"387140.151579270102489919\\\"},\\\"t1\\\":{\\\"addr\\\":\\\"XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W\\\",\\\"lg\\\":\\\"https://s2.coinmarketcap.com/static/img/coins/64x64/37006.png\\\",\\\"n\\\":\\\"SP500 xStock\\\",\\\"sym\\\":\\\"SPYx\\\",\\\"liq\\\":\\\"667.27993571\\\",\\\"liqUsd\\\":\\\"490034.432176685071496903\\\"},\\\"bidx\\\":0,\\\"exid\\\":10557,\\\"exn\\\":\\\"Raydium (CL\"},{\"id\":\"r0cxs\",\"endpoint\":\"/v1/k-line/candles\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"interval\":\"1h\",\"unit\":\"usd\",\"limit\":336,\"from\":1795423728774,\"to\":1796633328774},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:51.956Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":322,\"credit_count\":4},\"fetchedAt\":\"2026-12-07T08:48:52.276Z\",\"latencyMs\":802,\"cache\":\"live\",\"sha256\":\"399698b0d16f0fe3b3dd4d959c06e4d448448a50c90857e7c28a13f036ef528d\",\"excerpt\":\"{\\\"data\\\":[[0.037426999402340113643763854285314515,0.038337249776045395147079234039201261,0.036853993550805849129380692389435022,0.037126871916117853720491484787058164,99469.63461747895507313977,1795424400000,256],[0.037126871916117853720491484787058164,0.037279542570370776591419285536787051,0.036813122538419618351619214008987693,0.037129674215731603779908720345915364,24253.93763054342565510228,1795428000000,149],[0.037129674215731603779908720345915364,0.037129674215731603779908720345915364,0.036817942988399931343727246424589630,0.036941572998332471130360503402633955,11456.51507989488276340043,1\"},{\"id\":\"r0akp\",\"endpoint\":\"/v1/dex/holders/count\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T07:48:53.302Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":182,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T07:48:53.376Z\",\"latencyMs\":300,\"cache\":\"live\",\"sha256\":\"94400be57413f77226540fd350b7c8260c900cb55ce7d72ab3b4cf8f8b83a583\",\"excerpt\":\"{\\\"data\\\":{\\\"platformId\\\":16,\\\"count\\\":\\\"115741\\\",\\\"tokenAddress\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\"},\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T07:48:53.302Z\\\",\\\"error_code\\\":\\\"0\\\",\\\"error_message\\\":\\\"\\\",\\\"elapsed\\\":182,\\\"credit_count\\\":1}}\"},{\"id\":\"r0029\",\"endpoint\":\"/v1/dex/holders/trend/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"tokenAddress\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"interval\":\"1d\",\"from\":1796010528978,\"to\":1796615328978,\"limit\":7},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:51.498Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":176,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:52.071Z\",\"latencyMs\":800,\"cache\":\"live\",\"sha256\":\"f581d003fe5dfef3642528396f0d1be2e9c197aed3b33c8ef09217328ac4ef32\",\"excerpt\":\"{\\\"data\\\":[{\\\"ts\\\":\\\"1796083200000\\\",\\\"endTs\\\":\\\"1796169600000\\\",\\\"platform\\\":16,\\\"tokenAddress\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"holders\\\":\\\"112333\\\",\\\"holdingRatioOfTop100\\\":\\\"0.5601701954\\\",\\\"holdingRatioOfTop50\\\":\\\"0.4466686739\\\",\\\"holdingRatioOfTop10\\\":\\\"0.2085325702\\\",\\\"totalBalanceOfTop100\\\":\\\"429039145.874671752\\\",\\\"totalBalanceOfTop50\\\":\\\"342107359.414327478\\\",\\\"totalBalanceOfTop10\\\":\\\"159716879.897337047\\\",\\\"biggerThan10DHolders\\\":\\\"17158\\\",\\\"avgBalanceAllHolders\\\":\\\"6753.57467427061735198\\\",\\\"avgBalanceOfTop100\\\":\\\"4290391.45874671752\\\",\\\"tagHolder\\\":\\\"[{\\\\\\\"tag\\\\\\\":\\\\\\\"tag_dev\\\\\\\",\\\\\\\"tb\\\\\\\":25733.89421975900000000000000000000000000\"},{\"id\":\"r0cxq\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:51.844Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":225,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:52.176Z\",\"latencyMs\":700,\"cache\":\"live\",\"sha256\":\"2d28688acc442a0cfc7cba2472f2d25fa145b69dc140ef51861e57f0c99ac1ab\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTVRjMU5ESXdNREFzTkRjNE5EVXdOelkyTERFd09Td3lNVGd3TWpNc09ERTJNRFk0TVRjd01UZGQ=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796633296000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"STONK\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":18666.90141758,\\\"a1\\\":0.001721768,\\\"tu\\\":922.618196082098485118,\\\"m\\\":\\\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\\\",\\\"txn\\\":\\\"65Ec84WPmFs19SKEgJ8XGeLens5aMVomedDESiMZqkjdqJq4zqHhn6Yz7emR1gBNbXj9s3YVygasXrnJunyqvQZ8\\\",\\\"h\\\":\\\"478524726\\\",\\\"txId\\\":\\\"17\"},{\"id\":\"r0cyc\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkyTVRjMU5ESXdNREFzTkRjNE5EVXdOelkyTERFd09Td3lNVGd3TWpNc09ERTJNRFk0TVRjd01UZGQ=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:52.668Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":241,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:52.978Z\",\"latencyMs\":609,\"cache\":\"live\",\"sha256\":\"a3f77198152bbe192c84c2c009a36bad7b77d97d167aabcb0840c944c49cf10b\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTURreE5qTXdNREFzTkRjNE5ERXhOVEkzTERJNE15dzFOall3TkRFc01USXdNall4TmpnM05EY3lYUT09\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796617050000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"STONK\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":18642.269023912,\\\"a1\\\":0,\\\"tu\\\":877.437279421011239128,\\\"m\\\":\\\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\\\",\\\"txn\\\":\\\"4GkhqRCGbfCq8jf3t8PuYEciA4RL9FiD1DP8K519BsYkYydoHchcFT5REFsnGm67VVKgZVwgRm1hT5F1AVRpCPbF\\\",\\\"h\\\":\\\"478448463\\\",\\\"txId\\\":\\\"323\\\",\\\"l\"},{\"id\":\"r0cz0\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkyTURreE5qTXdNREFzTkRjNE5ERXhOVEkzTERJNE15dzFOall3TkRFc01USXdNall4TmpnM05EY3lYUT09\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:53.393Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":232,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:54.870Z\",\"latencyMs\":1801,\"cache\":\"live\",\"sha256\":\"a677e6090ff603025ba919bb0ca50dedf5c0f9f7d447a19db5b6e53e95599b49\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkyTURRMU1EUXdNREFzTkRjNE16ZzVOamd5TERReExEZ3lNREl3TERnMU9UQXhPRFEwT1RJd1hRPT0=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796609163000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"STONK\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":20883.231762174,\\\"a1\\\":8.779602126,\\\"tu\\\":1568.876294419705625662,\\\"m\\\":\\\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\\\",\\\"txn\\\":\\\"4SMAp7tHBiwVnzXFZaHnwQRGgwJcY3AtWLhztcydoTVyhXyjhCf8N6uTctvk4guWG9RZNz9BXaD2BSKmrZUAefXk\\\",\\\"h\\\":\\\"478411527\\\",\\\"txId\\\":\\\"\"},{\"id\":\"r0czj\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkyTURRMU1EUXdNREFzTkRjNE16ZzVOamd5TERReExEZ3lNREl3TERnMU9UQXhPRFEwT1RJd1hRPT0=\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:55.253Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":235,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:55.471Z\",\"latencyMs\":596,\"cache\":\"live\",\"sha256\":\"4e9d9554ccc0623c56da461170ec31d31ea422cdf36909e437c97d5ed1d5ce2b\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxT1RRMk56SXdNREFzTkRjNE16UXpOVFUxTERjc01UUXdNak1zTlRFMU5ESXhNelkxTXpCZA==\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796604040000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"STONK\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":6206.810649067,\\\"a1\\\":0,\\\"tu\\\":305.83507824397278993,\\\"m\\\":\\\"F6b6NSRUwoGaYUQM81Uk9jYPUY6WrhLSBSWULw6o8TVP\\\",\\\"txn\\\":\\\"5vwzYeZQ5QB7dZoSPE9S62BFnZHRRM9y9qfZZ7QzwxkxPoB1xVPoCvtTP4YFohMhMrJ7HmcCJniyw7riVGJdg8wY\\\",\\\"h\\\":\\\"478387497\\\",\\\"txId\\\":\\\"298\\\",\\\"lgid\\\":\\\"5960\"},{\"id\":\"r0d00\",\"endpoint\":\"/v1/dex/liquidity-change/list\",\"method\":\"GET\",\"params\":{\"platform\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"sortBy\":\"ts\",\"sortType\":\"desc\",\"limit\":100,\"minVolume\":100,\"startTime\":1796374128774,\"endTime\":1796633328774,\"lastId\":\"AVd6RTNPVFkxT1RRMk56SXdNREFzTkRjNE16UXpOVFUxTERjc01UUXdNak1zTlRFMU5ESXhNelkxTXpCZA==\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:55.744Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":223,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:56.169Z\",\"latencyMs\":695,\"cache\":\"live\",\"sha256\":\"79895c9796ffcce1e5e23421d5f4e5afc370b03957d71ff9d0d42196c8ab56f5\",\"excerpt\":\"{\\\"data\\\":{\\\"lastId\\\":\\\"AVd6RTNPVFkxT0RJeE1ESXdNREFzTkRjNE1qZzBOakkwTERRNUxEazRNRFl3TERrd01UazJPRFl3TXprd1hRPT0=\\\",\\\"lcs\\\":[{\\\"ts\\\":\\\"1796594572000\\\",\\\"tp\\\":\\\"add\\\",\\\"eid\\\":9882,\\\"en\\\":\\\"Meteora DLMM\\\",\\\"f\\\":\\\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\\\",\\\"t0a\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"t1a\\\":\\\"So11111111111111111111111111111111111111112\\\",\\\"t0s\\\":\\\"STONK\\\",\\\"t1s\\\":\\\"SOL\\\",\\\"a0\\\":17518.27497162,\\\"a1\\\":0.000006586,\\\"tu\\\":898.819069232061700633,\\\"m\\\":\\\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\\\",\\\"txn\\\":\\\"4GcHd2e3NKBR9pGkzbbiNbjdUg2UQ1Th9aU5Msy4APer6z1UQ45pt1z8MUQD8ehojECDtNj6CMWtJYcq7ex4dFjS\\\",\\\"h\\\":\\\"478343091\\\",\\\"txId\\\":\\\"28\"},{\"id\":\"r0028\",\"endpoint\":\"/v1/dex/security/detail\",\"method\":\"GET\",\"params\":{\"platformName\":\"solana\",\"address\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T03:48:51.505Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":187,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T03:48:51.977Z\",\"latencyMs\":708,\"cache\":\"live\",\"sha256\":\"23202165fa4ee80e4ac402f3e89a0a3b9b21801034341e413bfe648cbb431850\",\"excerpt\":\"{\\\"data\\\":[{\\\"platformName\\\":\\\"Solana\\\",\\\"platformId\\\":16,\\\"tokenContractAddress\\\":\\\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\\\",\\\"securityLevel\\\":\\\"safe\\\",\\\"categoryLevel\\\":\\\"safe\\\",\\\"extra\\\":{\\\"isFlaggedByVendor\\\":false,\\\"isVerified\\\":false,\\\"isReported\\\":false,\\\"source\\\":\\\"W3W\\\"},\\\"securityItems\\\":[{\\\"code\\\":\\\"Honeypot Risk Not Found\\\",\\\"riskCode\\\":\\\"honeypot\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":false,\\\"order\\\":12,\\\"des\\\":\\\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\\\",\\\"groupId\\\":\\\"TRADE_RISK\\\"},{\\\"code\\\":\\\"Unusual Buy Tax Not Found\\\",\\\"riskCode\\\":\\\"unusual_buy_tax\\\",\\\"riskyLevel\\\":\\\"g\\\",\\\"isHit\\\":f\"},{\"id\":\"r0cwn\",\"endpoint\":\"/v4/dex/spot-pairs/latest\",\"method\":\"GET\",\"params\":{\"network_slug\":\"solana\",\"dex_slug\":\"meteora-dlmm\",\"sort\":\"volume_24h\",\"sort_dir\":\"desc\",\"limit\":100,\"liquidity_min\":20000,\"volume_24h_min\":50000,\"scroll_id\":\"MjAw\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T08:48:48.689Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":171,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T08:48:48.732Z\",\"latencyMs\":260,\"cache\":\"live\",\"sha256\":\"53cecb5ce91b7f63260427a381ec569230ebc2e91d44a046f8550a67b630c154\",\"excerpt\":\"{\\\"data\\\":[],\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T08:48:48.689Z\\\",\\\"error_code\\\":\\\"0\\\",\\\"error_message\\\":\\\"\\\",\\\"elapsed\\\":171,\\\"credit_count\\\":1}}\"}]}"
+      }
+     ],
+     "structuredContent": {
+      "mode": "keyed",
+      "asOf": "2026-12-07T09:45:18.428Z",
+      "degraded": null,
+      "blocked": [],
+      "label": "LIVE with a CMC key.",
+      "ready": true,
+      "chain": "solana",
+      "dex": "meteora-dlmm",
+      "startedAt": "2026-12-07T08:48:46.086Z",
+      "finishedAt": "2026-12-07T08:49:00.978Z",
+      "progress": {
+       "running": false,
+       "step": "idle",
+       "done": 35,
+       "total": 35,
+       "error": null
+      },
+      "counts": {
+       "COOLED_RUNNER": 1,
+       "WATCH": 22,
+       "FRENZY": 2,
+       "RISK_BLOCK": 15,
+       "DATA_SUSPECT": 20
+      },
+      "stats": {
+       "fetched": 200,
+       "zeroLiquidity": 1,
+       "turnoverAbove200": 19,
+       "belowLiquidityMin": 55,
+       "createdAtNull": 200,
+       "quoteOnly": 18,
+       "noQuote": 17
+      },
+      "notEnriched": 68,
+      "scanCredits": {
+       "calls": 207,
+       "reported": 312
+      },
+      "errors": [
+       "meme: HTTP 403"
+      ],
+      "rows": [
+       {
+        "pool": {
+         "address": "GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr",
+         "name": "CLAUDIA/wSOL",
+         "chain": "solana",
+         "dex": "meteora-dlmm",
+         "kind": "RUNNER",
+         "target": {
+          "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+          "symbol": "CLAUDIA",
+          "name": "Claudia"
+         },
+         "quote": {
+          "address": "So11111111111111111111111111111111111111112",
+          "symbol": "wSOL",
+          "name": "Wrapped SOL"
+         },
+         "targetIsBase": true,
+         "priceUsd": {
+          "value": 0.010750356492809273,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "change24h": {
+          "value": -3.65,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "liquidity": {
+          "value": 67625.06932354163,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "volume24h": {
+          "value": 111058.3228142325,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "turnover": {
+          "value": 1.6422655669732658,
+          "unit": "x",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwm"
+          ],
+          "note": "24h volume / liquidity (CMC-native proxy for fee/TVL)"
+         },
+         "suspect": null,
+         "receiptIds": [
+          "r0cwm"
+         ]
+        },
+        "enrichment": {
+         "ageHours": {
+          "value": 134.52776944444443,
+          "unit": "hours",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0ak4"
+          ]
+         },
+         "hourlyVol": {
+          "value": 3.994859999143531,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxp"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "drawdown": {
+          "value": 37.16115796303333,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxp"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "change24h": {
+          "value": -1.813485183810537,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxp"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "holders": {
+          "value": 18002,
+          "unit": "count",
+          "label": "CACHED",
+          "receiptIds": [
+           "r0akm"
+          ]
+         },
+         "holderTrend": {
+          "value": 1.932749364227182,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r002f"
+          ],
+          "note": "change in holders over the last 7 daily points"
+         },
+         "flow": {
+          "adds": 96,
+          "removes": 253,
+          "addUsd": 58613.89659238018,
+          "removeUsd": 216934.32231255714,
+          "netUsd": -158320.42572017695,
+          "makers": 97,
+          "largestRemoveUsd": 13526.60298514176,
+          "largestRemovePct": 4.514028399700884,
+          "coverageHours": 24,
+          "complete": true,
+          "sharedPools": 4,
+          "receiptIds": [
+           "r0cxm",
+           "r0cy8",
+           "r0cyu",
+           "r0czk",
+           "r0d05",
+           "r0ak4"
+          ]
+         },
+         "repeat": {
+          "present": 7,
+          "netUsd24h": -14695.164656745756,
+          "wallets": [
+           "HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE",
+           "D96kmD2FjJUvihSPAzQzh75ieKKBszx3hVsv6sjq25Ua",
+           "AEBHahxTVz4GyLaiDKjuyS7TfcqhPDKwBGCRaCn1qASD",
+           "8KQBKV8nwuywP3CNuxfzgPwiYkdwvpkfQCcBrW4GaWwq",
+           "CFjZHs8hvMbHW6qHPrbqemVtoeJhyCxMBgq5B8Nh8w6L",
+           "4eHpPNtRUsCFx5GASgTKxnV1kFzuYThtjnX1iJNQyZEF",
+           "Eqoc4DrRBnhx3oC2yq4X9vrSCj939B6Sw8Jp25iJkZ2W"
+          ],
+          "receiptIds": [
+           "r0cxm",
+           "r0cy8",
+           "r0cyu",
+           "r0czk",
+           "r0d05"
+          ]
+         },
+         "security": {
+          "level": "safe",
+          "safeLike": true,
+          "highRisk": [],
+          "otherHits": [],
+          "receiptIds": [
+           "r002b"
+          ]
+         },
+         "tags": [
+          "trending"
+         ],
+         "tagReceiptIds": [
+          "r0cwi",
+          "r0cwj",
+          "r0cwk"
+         ],
+         "candleSource": "token",
+         "errors": []
+        },
+        "verdict": {
+         "classification": "COOLED_RUNNER",
+         "reasons": [
+          "age 48h to 21 days: 134.5h",
+          "turnover 1.5x to 8x: 1.6x",
+          "hourly volatility (48h) at most 15%: 4.0%",
+          "35% to 70% below the 14-day high: 37.2%",
+          "at least 3 repeat LPs, or 24h LP net flow not negative: 7 repeat LPs, net flow -$158,320"
+         ],
+         "missing": [],
+         "checks": [
+          {
+           "rule": "security level is safe-like",
+           "passed": true,
+           "detail": "CMC level: safe",
+           "receiptIds": [
+            "r002b"
+           ]
+          },
+          {
+           "rule": "no high-risk security hit",
+           "passed": true,
+           "detail": "none reported",
+           "receiptIds": [
+            "r002b"
+           ]
+          },
+          {
+           "rule": "largest single remove in 24h is at most 30% of liquidity",
+           "passed": true,
+           "detail": "4.5% ($13,527)",
+           "receiptIds": [
+            "r0cxm",
+            "r0cy8",
+            "r0cyu",
+            "r0czk",
+            "r0d05",
+            "r0ak4"
+           ]
+          },
+          {
+           "rule": "pool is at least 24h old",
+           "passed": true,
+           "detail": "age 134.5h",
+           "receiptIds": [
+            "r0ak4"
+           ]
+          },
+          {
+           "rule": "turnover is at most 20x per day",
+           "passed": true,
+           "detail": "1.6x",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "24h price change is at most +100%",
+           "passed": true,
+           "detail": "-3.6%",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "not on the new or trending list while under 48h old",
+           "passed": true,
+           "detail": "tagged trending",
+           "receiptIds": [
+            "r0cwi",
+            "r0cwj",
+            "r0cwk"
+           ]
+          },
+          {
+           "rule": "age 48h to 21 days",
+           "passed": true,
+           "detail": "134.5h",
+           "receiptIds": [
+            "r0ak4"
+           ]
+          },
+          {
+           "rule": "turnover 1.5x to 8x",
+           "passed": true,
+           "detail": "1.6x",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "hourly volatility (48h) at most 15%",
+           "passed": true,
+           "detail": "4.0%",
+           "receiptIds": [
+            "r0cxp"
+           ]
+          },
+          {
+           "rule": "35% to 70% below the 14-day high",
+           "passed": true,
+           "detail": "37.2%",
+           "receiptIds": [
+            "r0cxp"
+           ]
+          },
+          {
+           "rule": "at least 3 repeat LPs, or 24h LP net flow not negative",
+           "passed": true,
+           "detail": "7 repeat LPs, net flow -$158,320",
+           "receiptIds": [
+            "r0cxm",
+            "r0cy8",
+            "r0cyu",
+            "r0czk",
+            "r0d05",
+            "r0ak4",
+            "r0cxm",
+            "r0cy8",
+            "r0cyu",
+            "r0czk",
+            "r0d05"
+           ]
+          }
+         ]
+        },
+        "score": {
+         "total": 77.5,
+         "max": 100,
+         "parts": [
+          {
+           "name": "Turnover in band",
+           "max": 30,
+           "points": 30,
+           "detail": "1.6x per day"
+          },
+          {
+           "name": "Hourly volatility in band",
+           "max": 20,
+           "points": 10,
+           "detail": "4.0%"
+          },
+          {
+           "name": "Cooled from the 14-day high",
+           "max": 15,
+           "points": 13.6,
+           "detail": "37% below"
+          },
+          {
+           "name": "Repeat LPs and LP net flow",
+           "max": 20,
+           "points": 12,
+           "detail": "7 repeat LPs, net flow negative"
+          },
+          {
+           "name": "Holder trend (7d)",
+           "max": 10,
+           "points": 6.9,
+           "detail": "1.9%"
+          },
+          {
+           "name": "Safety",
+           "max": 5,
+           "points": 5,
+           "detail": "CMC level safe"
+          }
+         ]
+        }
+       },
+       {
+        "pool": {
+         "address": "57JmG2uos4wGFtBuerGS2azHEPBBnp8FJRgeLmnx8uXV",
+         "name": "QI/wSOL",
+         "chain": "solana",
+         "dex": "meteora-dlmm",
+         "kind": "RUNNER",
+         "target": {
+          "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+          "symbol": "QI",
+          "name": "Quantum Inu"
+         },
+         "quote": {
+          "address": "So11111111111111111111111111111111111111112",
+          "symbol": "wSOL",
+          "name": "Wrapped SOL"
+         },
+         "targetIsBase": true,
+         "priceUsd": {
+          "value": 0.0008401705731945165,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "change24h": {
+          "value": 24.97,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "liquidity": {
+          "value": 38753.2382637376,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "volume24h": {
+          "value": 65116.3369273403,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwm"
+          ]
+         },
+         "turnover": {
+          "value": 1.6802811802251718,
+          "unit": "x",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwm"
+          ],
+          "note": "24h volume / liquidity (CMC-native proxy for fee/TVL)"
+         },
+         "suspect": null,
+         "receiptIds": [
+          "r0cwm"
+         ]
+        },
+        "enrichment": {
+         "ageHours": {
+          "value": 1414.1266319444444,
+          "unit": "hours",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0aie"
+          ]
+         },
+         "hourlyVol": {
+          "value": 9.684213340505444,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cws"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "drawdown": {
+          "value": 59.51786693863701,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cws"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "change24h": {
+          "value": 19.182762460440816,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cws"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "holders": {
+          "value": 10105,
+          "unit": "count",
+          "label": "CACHED",
+          "receiptIds": [
+           "r0aij"
+          ]
+         },
+         "holderTrend": {
+          "value": 69.17705735660849,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r000q"
+          ],
+          "note": "change in holders over the last 7 daily points"
+         },
+         "flow": {
+          "adds": 127,
+          "removes": 334,
+          "addUsd": 44681.76949816683,
+          "removeUsd": 130708.5667053658,
+          "netUsd": -86026.79720719896,
+          "makers": 103,
+          "largestRemoveUsd": 2169.813068027744,
+          "largestRemovePct": 3.7550292327871895,
+          "coverageHours": 14.62107638888889,
+          "complete": false,
+          "sharedPools": 2,
+          "receiptIds": [
+           "r0cwo",
+           "r0cxu",
+           "r0cyi",
+           "r0cz6",
+           "r0czr",
+           "r0aie"
+          ]
+         },
+         "repeat": {
+          "present": 11,
+          "netUsd24h": -12175.047174449857,
+          "wallets": [
+           "HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE",
+           "4eHpPNtRUsCFx5GASgTKxnV1kFzuYThtjnX1iJNQyZEF",
+           "8ryctvNwpJTuuap3wuNTfcyEx4DjSuXvhGXSDHNaU8sQ",
+           "Eqoc4DrRBnhx3oC2yq4X9vrSCj939B6Sw8Jp25iJkZ2W",
+           "GZNApruGqXy9WRBKEq6iCsJNhJPBTnNFKeZDXH2EP38g",
+           "79qhZ9RKaMdyKPsq9fL6DN5bgY5PHVdgD2qhDuyd2PKJ",
+           "7A9ds4xSHgSs4Twkm4r6usaQtyhHoqmA2mF3XCZoBedu",
+           "D8x497UmxGRKjJPncVLJc6M4idostq8MGMrX8mFAcUVG",
+           "8T3wJxFzhh3xsNzgNWnAHj3e7wtPuXyWq9PNyYyiQMNk",
+           "HL81qSsskotftWTbvYZW44MoEcZy4UrhBSaH2squjPQG",
+           "5Emv7U4MJy1t4YmBffmK8XWBXnqGU2vzRio1fy91L9C9"
+          ],
+          "receiptIds": [
+           "r0cwo",
+           "r0cxu",
+           "r0cyi",
+           "r0cz6",
+           "r0czr"
+          ]
+         },
+         "security": {
+          "level": "safe",
+          "safeLike": true,
+          "highRisk": [],
+          "otherHits": [],
+          "receiptIds": [
+           "r000i"
+          ]
+         },
+         "tags": [
+          "trending"
+         ],
+         "tagReceiptIds": [
+          "r0cwi",
+          "r0cwj",
+          "r0cwk"
+         ],
+         "candleSource": "token",
+         "errors": []
+        },
+        "verdict": {
+         "classification": "WATCH",
+         "reasons": [
+          "Not met: age 48h to 21 days (1414.1h)"
+         ],
+         "missing": [],
+         "checks": [
+          {
+           "rule": "security level is safe-like",
+           "passed": true,
+           "detail": "CMC level: safe",
+           "receiptIds": [
+            "r000i"
+           ]
+          },
+          {
+           "rule": "no high-risk security hit",
+           "passed": true,
+           "detail": "none reported",
+           "receiptIds": [
+            "r000i"
+           ]
+          },
+          {
+           "rule": "largest single remove in 24h is at most 30% of liquidity",
+           "passed": true,
+           "detail": "3.8% ($2,170)",
+           "receiptIds": [
+            "r0cwo",
+            "r0cxu",
+            "r0cyi",
+            "r0cz6",
+            "r0czr",
+            "r0aie"
+           ]
+          },
+          {
+           "rule": "pool is at least 24h old",
+           "passed": true,
+           "detail": "age 1414.1h",
+           "receiptIds": [
+            "r0aie"
+           ]
+          },
+          {
+           "rule": "turnover is at most 20x per day",
+           "passed": true,
+           "detail": "1.7x",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "24h price change is at most +100%",
+           "passed": true,
+           "detail": "25.0%",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "not on the new or trending list while under 48h old",
+           "passed": true,
+           "detail": "tagged trending",
+           "receiptIds": [
+            "r0cwi",
+            "r0cwj",
+            "r0cwk"
+           ]
+          },
+          {
+           "rule": "age 48h to 21 days",
+           "passed": false,
+           "detail": "1414.1h",
+           "receiptIds": [
+            "r0aie"
+           ]
+          },
+          {
+           "rule": "turnover 1.5x to 8x",
+           "passed": true,
+           "detail": "1.7x",
+           "receiptIds": [
+            "r0cwm"
+           ]
+          },
+          {
+           "rule": "hourly volatility (48h) at most 15%",
+           "passed": true,
+           "detail": "9.7%",
+           "receiptIds": [
+            "r0cws"
+           ]
+          },
+          {
+           "rule": "35% to 70% below the 14-day high",
+           "passed": true,
+           "detail": "59.5%",
+           "receiptIds": [
+            "r0cws"
+           ]
+          },
+          {
+           "rule": "at least 3 repeat LPs, or 24h LP net flow not negative",
+           "passed": true,
+           "detail": "11 repeat LPs, net flow -$86,027 over 14.6h of history",
+           "receiptIds": [
+            "r0cwo",
+            "r0cxu",
+            "r0cyi",
+            "r0cz6",
+            "r0czr",
+            "r0aie",
+            "r0cwo",
+            "r0cxu",
+            "r0cyi",
+            "r0cz6",
+            "r0czr"
+           ]
+          }
+         ]
+        },
+        "score": {
+         "total": 92,
+         "max": 100,
+         "parts": [
+          {
+           "name": "Turnover in band",
+           "max": 30,
+           "points": 30,
+           "detail": "1.7x per day"
+          },
+          {
+           "name": "Hourly volatility in band",
+           "max": 20,
+           "points": 20,
+           "detail": "9.7%"
+          },
+          {
+           "name": "Cooled from the 14-day high",
+           "max": 15,
+           "points": 15,
+           "detail": "60% below"
+          },
+          {
+           "name": "Repeat LPs and LP net flow",
+           "max": 20,
+           "points": 12,
+           "detail": "11 repeat LPs, net flow negative"
+          },
+          {
+           "name": "Holder trend (7d)",
+           "max": 10,
+           "points": 10,
+           "detail": "69.2%"
+          },
+          {
+           "name": "Safety",
+           "max": 5,
+           "points": 5,
+           "detail": "CMC level safe"
+          }
+         ]
+        }
+       },
+       {
+        "pool": {
+         "address": "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+         "name": "STONK/wSOL",
+         "chain": "solana",
+         "dex": "meteora-dlmm",
+         "kind": "RUNNER",
+         "target": {
+          "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+          "symbol": "STONK",
+          "name": "STONK"
+         },
+         "quote": {
+          "address": "So11111111111111111111111111111111111111112",
+          "symbol": "wSOL",
+          "name": "Wrapped SOL"
+         },
+         "targetIsBase": true,
+         "priceUsd": {
+          "value": 0.04941958568027682,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwl"
+          ]
+         },
+         "change24h": {
+          "value": 1.77,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwl"
+          ]
+         },
+         "liquidity": {
+          "value": 455800.854104903,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwl"
+          ]
+         },
+         "volume24h": {
+          "value": 1193581.7528133614,
+          "unit": "usd",
+          "label": "LIVE",
+          "receiptIds": [
+           "r0cwl"
+          ]
+         },
+         "turnover": {
+          "value": 2.6186474686566896,
+          "unit": "x",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cwl"
+          ],
+          "note": "24h volume / liquidity (CMC-native proxy for fee/TVL)"
+         },
+         "suspect": null,
+         "receiptIds": [
+          "r0cwl"
+         ]
+        },
+        "enrichment": {
+         "ageHours": {
+          "value": 2805.974713888889,
+          "unit": "hours",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0akx"
+          ]
+         },
+         "hourlyVol": {
+          "value": 2.673249900780891,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxs"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "drawdown": {
+          "value": 36.278008267967095,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxs"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "change24h": {
+          "value": -2.8022713162175306,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0cxs"
+          ],
+          "note": "from token candles, not this pool"
+         },
+         "holders": {
+          "value": 115741,
+          "unit": "count",
+          "label": "CACHED",
+          "receiptIds": [
+           "r0akp"
+          ]
+         },
+         "holderTrend": {
+          "value": 3.0436292095822326,
+          "unit": "pct",
+          "label": "DERIVED",
+          "receiptIds": [
+           "r0029"
+          ],
+          "note": "change in holders over the last 7 daily points"
+         },
+         "flow": {
+          "adds": 341,
+          "removes": 123,
+          "addUsd": 415691.00192678225,
+          "removeUsd": 103545.24615663603,
+          "netUsd": 312145.7557701462,
+          "makers": 45,
+          "largestRemoveUsd": 7794.590311220046,
+          "largestRemovePct": 1.7492840146855801,
+          "coverageHours": 14.233047222222222,
+          "complete": false,
+          "sharedPools": 1,
+          "receiptIds": [
+           "r0cxq",
+           "r0cyc",
+           "r0cz0",
+           "r0czj",
+           "r0d00",
+           "r0akx"
+          ]
+         },
+         "repeat": {
+          "present": 7,
+          "netUsd24h": 371281.20996992086,
+          "wallets": [
+           "Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx",
+           "HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE",
+           "7ietYnDqKt7ydC8dXpABwtGzJCrtc1s2Jo77eQVqdaRk",
+           "8ryctvNwpJTuuap3wuNTfcyEx4DjSuXvhGXSDHNaU8sQ",
+           "DNoN1sgk6f3s5WAwUwriaJYt9Vwpe2WRtHggrL9DAHcv",
+           "D96kmD2FjJUvihSPAzQzh75ieKKBszx3hVsv6sjq25Ua",
+           "AEBHahxTVz4GyLaiDKjuyS7TfcqhPDKwBGCRaCn1qASD"
+          ],
+          "receiptIds": [
+           "r0cxq",
+           "r0cyc",
+           "r0cz0",
+           "r0czj",
+           "r0d00"
+          ]
+         },
+         "security": {
+          "level": "safe",
+          "safeLike": true,
+          "highRisk": [],
+          "otherHits": [],
+          "receiptIds": [
+           "r0028"
+          ]
+         },
+         "tags": [
+          "trending"
+         ],
+         "tagReceiptIds": [
+          "r0cwi",
+          "r0cwj",
+          "r0cwk"
+         ],
+         "candleSource": "token",
+         "errors": []
+        },
+        "verdict": {
+         "classification": "WATCH",
+         "reasons": [
+          "Not met: age 48h to 21 days (2806.0h)"
+         ],
+         "missing": [],
+         "checks": [
+          {
+           "rule": "security level is safe-like",
+           "passed": true,
+           "detail": "CMC level: safe",
+           "receiptIds": [
+            "r0028"
+           ]
+          },
+          {
+           "rule": "no high-risk security hit",
+           "passed": true,
+           "detail": "none reported",
+           "receiptIds": [
+            "r0028"
+           ]
+          },
+          {
+           "rule": "largest single remove in 24h is at most 30% of liquidity",
+           "passed": true,
+           "detail": "1.7% ($7,795)",
+           "receiptIds": [
+            "r0cxq",
+            "r0cyc",
+            "r0cz0",
+            "r0czj",
+            "r0d00",
+            "r0akx"
+           ]
+          },
+          {
+           "rule": "pool is at least 24h old",
+           "passed": true,
+           "detail": "age 2806.0h",
+           "receiptIds": [
+            "r0akx"
+           ]
+          },
+          {
+           "rule": "turnover is at most 20x per day",
+           "passed": true,
+           "detail": "2.6x",
+           "receiptIds": [
+            "r0cwl"
+           ]
+          },
+          {
+           "rule": "24h price change is at most +100%",
+           "passed": true,
+           "detail": "1.8%",
+           "receiptIds": [
+            "r0cwl"
+           ]
+          },
+          {
+           "rule": "not on the new or trending list while under 48h old",
+           "passed": true,
+           "detail": "tagged trending",
+           "receiptIds": [
+            "r0cwi",
+            "r0cwj",
+            "r0cwk"
+           ]
+          },
+          {
+           "rule": "age 48h to 21 days",
+           "passed": false,
+           "detail": "2806.0h",
+           "receiptIds": [
+            "r0akx"
+           ]
+          },
+          {
+           "rule": "turnover 1.5x to 8x",
+           "passed": true,
+           "detail": "2.6x",
+           "receiptIds": [
+            "r0cwl"
+           ]
+          },
+          {
+           "rule": "hourly volatility (48h) at most 15%",
+           "passed": true,
+           "detail": "2.7%",
+           "receiptIds": [
+            "r0cxs"
+           ]
+          },
+          {
+           "rule": "35% to 70% below the 14-day high",
+           "passed": true,
+           "detail": "36.3%",
+           "receiptIds": [
+            "r0cxs"
+           ]
+          },
+          {
+           "rule": "at least 3 repeat LPs, or 24h LP net flow not negative",
+           "passed": true,
+           "detail": "7 repeat LPs, net flow $312,146 over 14.2h of history",
+           "receiptIds": [
+            "r0cxq",
+            "r0cyc",
+            "r0cz0",
+            "r0czj",
+            "r0d00",
+            "r0akx",
+            "r0cxq",
+            "r0cyc",
+            "r0cz0",
+            "r0czj",
+            "r0d00"
+           ]
+          }
+         ]
+        },
+        "score": {
+         "total": 79.5,
+         "max": 100,
+         "parts": [
+          {
+           "name": "Turnover in band",
+           "max": 30,
+           "points": 30,
+           "detail": "2.6x per day"
+          },
+          {
+           "name": "Hourly volatility in band",
+           "max": 20,
+           "points": 3.4,
+           "detail": "2.7%"
+          },
+          {
+           "name": "Cooled from the 14-day high",
+           "max": 15,
+           "points": 13.1,
+           "detail": "36% below"
+          },
+          {
+           "name": "Repeat LPs and LP net flow",
+           "max": 20,
+           "points": 20,
+           "detail": "7 repeat LPs, net flow not negative"
+          },
+          {
+           "name": "Holder trend (7d)",
+           "max": 10,
+           "points": 8,
+           "detail": "3.0%"
+          },
+          {
+           "name": "Safety",
+           "max": 5,
+           "points": 5,
+           "detail": "CMC level safe"
+          }
+         ]
+        }
+       }
+      ],
+      "receiptIds": [
+       "r0cwl",
+       "r0cwm",
+       "r0cwn",
+       "r0cwi",
+       "r0cwj",
+       "r0cwk"
+      ],
+      "receipts": [
+       {
+        "id": "r0cwm",
+        "endpoint": "/v4/dex/spot-pairs/latest",
+        "method": "GET",
+        "params": {
+         "network_slug": "solana",
+         "dex_slug": "meteora-dlmm",
+         "sort": "volume_24h",
+         "sort_dir": "desc",
+         "limit": 100,
+         "liquidity_min": 20000,
+         "volume_24h_min": 50000,
+         "scroll_id": "MTAw"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:48.396Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 674,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:48.452Z",
+        "latencyMs": 780,
+        "cache": "live",
+        "sha256": "cc8849fda4e77e26276f35335ea263d2407f314b192b161111d4cc2b687cade8",
+        "excerpt": "{\"data\":[{\"quote\":[{\"convert_id\":\"2781\",\"price\":0.9999018282572928,\"price_by_quote_asset\":0.001480740838055283,\"last_updated\":\"2026-12-07T08:47:34.000Z\",\"volume_24h\":159535.201714725312027654,\"percent_change_price_1h\":-0.0001,\"percent_change_price_24h\":0.0001,\"liquidity\":806710.082668357311920011,\"fully_diluted_value\":8162587784.960146805041442255616}],\"scroll_id\":\"MjAw\",\"contract_address\":\"CGYxcqLiJEoYapZrU7uVGBGfEE15pXDV4mB9AQ8Fsuff\",\"name\":\"USDC/tKalshi\",\"base_asset_id\":null,\"base_asset_ucid\":\"3408\",\"base_asset_name\":\"USD Coin\",\"base_asset_symbol\":\"USDC\",\"base_asset_contract_address\":\"EPjFW"
+       },
+       {
+        "id": "r0ak4",
+        "endpoint": "/v1/dex/token/pools",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "size": 100
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:52.466Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 214,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:52.774Z",
+        "latencyMs": 698,
+        "cache": "live",
+        "sha256": "807f572a3d624d969b00e8fb53ce7537a24de187ad4ce8ad2842194e0e4fa2e7",
+        "excerpt": "{\"data\":[{\"addr\":\"Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr\",\"v24\":\"638738.362937776146710665\",\"pubAt\":\"1791337470000\",\"t0\":{\"addr\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"lg\":\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Faxiomtrading-v2.axiom-cdn.io%2FBoUkJMzJqhGjGq84D79NhmkWgvcyzmS7A8vjEkMdBAGS.webp\",\"n\":\"Claudia\",\"sym\":\"CLAUDIA\",\"liq\":\"22619636.258721\",\"liqUsd\":\"239447.33214972675102931\"},\"t1\":{\"addr\":\"So11111111111111111111111111111111111111112\",\"lg\":\"https://dex-static.sintral.io/token-logo/16/So11111111111111111111111111111111111111"
+       },
+       {
+        "id": "r0cxp",
+        "endpoint": "/v1/k-line/candles",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "interval": "1h",
+         "unit": "usd",
+         "limit": 336,
+         "from": 1795423728774,
+         "to": 1796633328774
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:51.604Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 192,
+         "credit_count": 4
+        },
+        "fetchedAt": "2026-12-07T08:48:52.173Z",
+        "latencyMs": 1300,
+        "cache": "live",
+        "sha256": "32d9f99b23f347b01b2708e31ef17f3bdf77171af3a3b96c79f2f8d4916f3067",
+        "excerpt": "{\"data\":[[0.010637395015071565217259706385840915,0.010764039886769504408096369804700876,0.010245933899016036764526988973681008,0.010256011092424399423834315046788151,31916.39992726188106723474,1795424400000,148],[0.010256011092424399423834315046788151,0.010432098704290296864476369520384498,0.009959599539265755657207421739130435,0.010013040592325811515324572805716684,33505.62007150371194639608,1795428000000,null],[0.010013040592325811515324572805716684,0.010090669585714675085151525269243594,0.009747599191827675817496406097198021,0.009747599191827675817496406097198021,43758.40721036738496703501,"
+       },
+       {
+        "id": "r0akm",
+        "endpoint": "/v1/dex/holders/count",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:53.132Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 713,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:53.278Z",
+        "latencyMs": 909,
+        "cache": "live",
+        "sha256": "2936d83473a7f3c08c5007c30439dc79b4708370cba26e7f8b085ef99330687a",
+        "excerpt": "{\"data\":{\"platformId\":16,\"count\":\"18002\",\"tokenAddress\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\"},\"status\":{\"timestamp\":\"2026-12-07T07:48:53.132Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":713,\"credit_count\":1}}"
+       },
+       {
+        "id": "r002f",
+        "endpoint": "/v1/dex/holders/trend/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "interval": "1d",
+         "from": 1796010528978,
+         "to": 1796615328978,
+         "limit": 7
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:51.886Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 170,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:52.172Z",
+        "latencyMs": 501,
+        "cache": "live",
+        "sha256": "a37fdb2e809782591bb4df2dfdea4b9b922c39441bdafe5c14ec8fcba9f65f85",
+        "excerpt": "{\"data\":[{\"ts\":\"1796083200000\",\"endTs\":\"1796169600000\",\"platform\":16,\"tokenAddress\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"holders\":\"17695\",\"holdingRatioOfTop100\":\"0.6239023789\",\"holdingRatioOfTop50\":\"0.4815323557\",\"holdingRatioOfTop10\":\"0.2039559018\",\"totalBalanceOfTop100\":\"590343877.621753\",\"totalBalanceOfTop50\":\"455631662.3824\",\"totalBalanceOfTop10\":\"192985508.641234\",\"biggerThan10DHolders\":\"5788\",\"avgBalanceAllHolders\":\"51547.448233870528397853\",\"avgBalanceOfTop100\":\"5903438.77621753\",\"tagHolder\":\"[{\\\"tag\\\":\\\"tag_dev\\\",\\\"tb\\\":0,\\\"hr\\\":0E-18,\\\"hc\\\":\\\"0\\\"},{\\\"tag\\\":\\\"tag_sniper\\\",\\\""
+       },
+       {
+        "id": "r0cxm",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:51.650Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 238,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:52.075Z",
+        "latencyMs": 902,
+        "cache": "live",
+        "sha256": "4eab42499c2bec05e850ff26a5f0f8ed23a8e0c1938b7c14cca53f932409174f",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTURNeE1qTXdNREFzTkRjNE16Z3pNVGs1TERRek1pdzROalF3TWpBc01USTRPRGN6TWpBNU5EbGQ=\",\"lcs\":[{\"ts\":\"1796631390000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"CLAUDIA\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":-1.714605957,\"tu\":-106.462839712676441653,\"m\":\"D8EFmW7TbER1E3f9Yd7jYdLjKQg3P8A9vpjXxjH5XmXL\",\"txn\":\"514ykGBxG7yfZhYKhT4QRiB1d46a1DNUdmuGJkShqZfLp6Lvy7c67oJnCYrb3rzPWDLnnhGnE5J7ZsauFzso4C8N\",\"h\":\"478515742\",\"txId\":\"145\",\"lg"
+       },
+       {
+        "id": "r0cy8",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkyTURNeE1qTXdNREFzTkRjNE16Z3pNVGs1TERRek1pdzROalF3TWpBc01USTRPRGN6TWpBNU5EbGQ="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:52.533Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 217,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:52.879Z",
+        "latencyMs": 609,
+        "cache": "live",
+        "sha256": "4468bbbe90b5f4c1efffccb86af8bd1afa80e48de8e179d2a1a9120a377b92f4",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxTnpRek9UWXdNREFzTkRjNE1qUTROVFUwTERJMUxEVXdNRFF3TERRM01qUTNNRFk0TmpFMVhRPT0=\",\"lcs\":[{\"ts\":\"1796603123000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"CLAUDIA\",\"t1s\":\"SOL\",\"a0\":-67865.642823,\"a1\":-25.130911442,\"tu\":-2204.609324952190942331,\"m\":\"8njej3ouWwKoYEaPXTv9NWFFiFybgkfjaKeJdgcqbatr\",\"txn\":\"2byRvVAq1QHHgCXeJCAemjDTSjpkGwKrJVc7HDZGAWjoqzSoKpFdY8of8ZsozZFWSNYaj3277oAXHYjMuGmVdhk6\",\"h\":\"478383199\",\"t"
+       },
+       {
+        "id": "r0cyu",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkxTnpRek9UWXdNREFzTkRjNE1qUTROVFUwTERJMUxEVXdNRFF3TERRM01qUTNNRFk0TmpFMVhRPT0="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:53.293Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 258,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:54.675Z",
+        "latencyMs": 1703,
+        "cache": "live",
+        "sha256": "0dc9311eaf144bb077e7432019023bc9afc19271bf980655a5a2ab20e13c7c1f",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxTlRnMU1qSXdNREFzTkRjNE1UYzBNekkzTERFeE5Dd3lNamd3TURBc01USTBOVFUyTkRZNE9ESTFYUT09\",\"lcs\":[{\"ts\":\"1796574375000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"CLAUDIA\",\"t1s\":\"SOL\",\"a0\":-0.000191,\"a1\":-8.682904031,\"tu\":-541.945856088309906337,\"m\":\"5MUKqAJdWD4bSQydbKCde6KpybZPruE2adjgybiHiKDC\",\"txn\":\"kAtUZUbRdio5nWEqxCZAQRKurFRr5gajXSAgUAaQ7nr9ycimC4D7zhSAUi5EH1fCVZp4CPMZa56Hv32jAdSrqUj\",\"h\":\"478248454\",\"txId"
+       },
+       {
+        "id": "r0czk",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkxTlRnMU1qSXdNREFzTkRjNE1UYzBNekkzTERFeE5Dd3lNamd3TURBc01USTBOVFUyTkRZNE9ESTFYUT09"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:55.269Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 249,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:55.473Z",
+        "latencyMs": 695,
+        "cache": "live",
+        "sha256": "9aa8e85f7dca9e3f89d0f4c414630e559b05aefd6a773a7a8a99c0c8c77c6e59",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxTkRNNU9UTXdNREFzTkRjNE1UQTJNalkzTERJekxEUTJNRGd3TERjM016RXhPRE0xTlRNeVhRPT0=\",\"lcs\":[{\"ts\":\"1796557780000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"CLAUDIA\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":-2.109317,\"tu\":-126.714595293850404795,\"m\":\"2GmvjT5puC5gKeUDfK1EwP9ZJrEh2KYmWmqJFUT5gw8V\",\"txn\":\"4chY2f8jHNEDYyeZgAmtFW26Wk8MTmbZ1TaG9djVZgzKNsv5q8uomdtq2LTsC1UjabdNqRBuY7iJhzZD4RbG4p6d\",\"h\":\"478170861\",\"txId\":\"236\",\"lgid\""
+       },
+       {
+        "id": "r0d05",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkxTkRNNU9UTXdNREFzTkRjNE1UQTJNalkzTERJekxEUTJNRGd3TERjM016RXhPRE0xTlRNeVhRPT0="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:55.951Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 333,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:56.273Z",
+        "latencyMs": 796,
+        "cache": "live",
+        "sha256": "d869313c1d3c36465a565685423c0ef55311200f042a84a96eb590998faa5ebd",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxTWprME5UQXdNREFzTkRjNE1ETTRNRGN5TERFNE5Dd3pOamd3TWpBc05URTFOREl4TXpNd05UUmQ=\",\"lcs\":[{\"ts\":\"1796542681000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"CLAUDIA\",\"t1s\":\"SOL\",\"a0\":11098.373746,\"a1\":0,\"tu\":113.466370720872743587,\"m\":\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"txn\":\"35W4cQnDJNKaWpEhGQJ8VSLaJhtYWTYUhG6XqfZVaPAAxQ6Px29pRoVZ2tjPxhWE4ApMvRLtfGCc4wFZTjFrrbQJ\",\"h\":\"478100149\",\"txId\":\"51\",\"lgid\":\""
+       },
+       {
+        "id": "r002b",
+        "endpoint": "/v1/dex/security/detail",
+        "method": "GET",
+        "params": {
+         "platformName": "solana",
+         "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:51.891Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 176,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:52.074Z",
+        "latencyMs": 505,
+        "cache": "live",
+        "sha256": "a96ea83850a0bb44914ba24c008d1545b34154c5203bb8edd3ba56b190275793",
+        "excerpt": "{\"data\":[{\"platformName\":\"Solana\",\"platformId\":16,\"tokenContractAddress\":\"2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM\",\"securityLevel\":\"safe\",\"categoryLevel\":\"safe\",\"extra\":{\"isFlaggedByVendor\":false,\"isVerified\":true,\"isReported\":false,\"source\":\"W3W\"},\"securityItems\":[{\"code\":\"Honeypot Risk Not Found\",\"riskCode\":\"honeypot\",\"riskyLevel\":\"g\",\"isHit\":false,\"order\":12,\"des\":\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\",\"groupId\":\"TRADE_RISK\"},{\"code\":\"Unusual Buy Tax Not Found\",\"riskCode\":\"unusual_buy_tax\",\"riskyLevel\":\"g\",\"isHit\":fa"
+       },
+       {
+        "id": "r0cwi",
+        "endpoint": "/v1/dex/new/list",
+        "method": "POST",
+        "params": {
+         "body": {
+          "platformIds": "16",
+          "interval": "24h",
+          "pageSize": 100
+         }
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:46.430Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 202,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:46.544Z",
+        "latencyMs": 452,
+        "cache": "live",
+        "sha256": "8427507926a1cbd55b455f671d85a67b45c93d7dd9cad2f1918a8ae2270e9b17",
+        "excerpt": "{\"data\":{\"leaderboardList\":[{\"n\":\"Life Before AI\",\"sym\":\"LIFE\",\"addr\":\"Hg8URkVVSVUFGWRtSGBh9Qfi6iAjT6ipMX96Qdwgpump\",\"plt\":\"Solana\",\"pid\":16,\"pdex\":\"Solana\",\"pcid\":5426,\"web\":\"https://x.com/search?q=life%20before%20ai&src=typed_query&f=top\",\"tw\":\"https://x.com/closed020v/status/2129860524338729318\",\"lg\":\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Fedge.uxento.io%2Fimage%2FBwS1TQzoKYeAhJGXW31mfWYyogyAbKmPqyJuZqEbLhRG\",\"pubAt\":\"1796633299000\",\"mcap\":\"2758.839880109729919455\",\"liqUsd\":\"965.360924490721032015\",\"p\":\"0.00000275883988011\",\"pt\":\"1796633308"
+       },
+       {
+        "id": "r0cwj",
+        "endpoint": "/v1/dex/tokens/trending/list",
+        "method": "POST",
+        "params": {
+         "body": {
+          "platformIds": "16",
+          "interval": "24h",
+          "pageSize": 100
+         }
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:46.571Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 344,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:46.629Z",
+        "latencyMs": 538,
+        "cache": "live",
+        "sha256": "aebba2bc45183dba0196f6355b878f51ac254a2ed90ccdf117641ca3178ece7d",
+        "excerpt": "{\"data\":{\"total\":319,\"currentPage\":1,\"pageSize\":100,\"nextPageIndex\":\"2\",\"version\":\"1796633280\",\"leaderboardList\":[{\"n\":\"Zcash\",\"sym\":\"ZEC\",\"addr\":\"A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS\",\"plt\":\"Solana\",\"pid\":16,\"pdex\":\"Solana\",\"pcid\":5426,\"lg\":\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/url/https%3A%2F%2Fipfs.sintral.me%2Fcdn-cgi%2Fimage%2Fwidth%3D480%2Cquality%3D100%2Cformat%3Dwebp%2Furl%2Fhttps%253A%252F%252Farweave.net%252FQSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho\",\"pubAt\":\"1760128263000\",\"lchAt\":\"1796545533000\",\"mcap\":\"84549832.671180281380058375\",\"liqU"
+       },
+       {
+        "id": "r0cwk",
+        "endpoint": "/v1/dex/gainer-loser/list",
+        "method": "POST",
+        "params": {
+         "body": {
+          "platformIds": "16",
+          "interval": "24h",
+          "pageSize": 100
+         }
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:46.558Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 211,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:46.669Z",
+        "latencyMs": 577,
+        "cache": "live",
+        "sha256": "ca97bef8e5db12868346661b111310c72a97687ecff367c24584024aa8c7a890",
+        "excerpt": "{\"data\":{\"leaderboardList\":[{\"n\":\"Datacat\",\"sym\":\"Datacat\",\"addr\":\"58UJFeBPfwKfq7ekAup4f3v5WNjFiyZrfCJPK6dvGruB\",\"plt\":\"Solana\",\"pid\":16,\"pdex\":\"Solana\",\"pcid\":5426,\"web\":\"\",\"tw\":\"https://x.com/ocd67_/status/2124933864053211418\",\"tg\":\"\",\"lg\":\"https://bin.bnbstatic.com/images/web3-data/public/token/logos/931101CA9658A574EAAC12F158988377.webp\",\"pubAt\":\"1796574564000\",\"mcap\":\"1154267228757.718434026699876535\",\"liqUsd\":\"0.002951296123971935\",\"p\":\"1154.289090338695260664\",\"pt\":\"1796577927000\",\"v24h\":\"102078.979281888626692064\",\"t24h\":\"3817\",\"ch24h\":\"193442793.1591\",\"sts\":[{\"tp\":\"5m\",\"vu\":\"0\",\"txs\":"
+       },
+       {
+        "id": "r0aie",
+        "endpoint": "/v1/dex/token/pools",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "size": 100
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:49.542Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 327,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:49.578Z",
+        "latencyMs": 428,
+        "cache": "live",
+        "sha256": "20d6948f52db1acb9519ae9a08d44ed8266167fa509c91a30ba60d5a28ec1438",
+        "excerpt": "{\"data\":[{\"addr\":\"cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn\",\"v24\":\"521017.63981649630746171\",\"pubAt\":\"1791521287000\",\"t0\":{\"addr\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"lg\":\"https://ipfs.sintral.me/cdn-cgi/image/width=480,quality=100,format=webp/ipfs/QmeSb1jSEdArSiaok3etUwsUApSDZYDmCZGxYx2sVLVdbA\",\"n\":\"Quantum Inu\",\"sym\":\"QI\",\"liq\":\"60671071.099882\",\"liqUsd\":\"52373.759880908202475\"},\"t1\":{\"addr\":\"So11111111111111111111111111111111111111112\",\"lg\":\"https://dex-static.sintral.io/token-logo/16/So11111111111111111111111111111111111111112/1766048405124.jpeg\",\"n\":\"Wrapped SOL\",\"sym\":\"wSOL"
+       },
+       {
+        "id": "r0cws",
+        "endpoint": "/v1/k-line/candles",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "interval": "1h",
+         "unit": "usd",
+         "limit": 336,
+         "from": 1795423728738,
+         "to": 1796633328738
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:49.157Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 330,
+         "credit_count": 4
+        },
+        "fetchedAt": "2026-12-07T08:48:49.274Z",
+        "latencyMs": 536,
+        "cache": "live",
+        "sha256": "9563176c3bc3f5fb93672e8d3a05509102f2ac5f0229b8a66a885353ae58846e",
+        "excerpt": "{\"data\":[[0.000140317786180020437849850298935810,0.000144592534597764957639314692310089,0.000132412581496589540705035020714153,0.000133668291754341152315709777807170,4023.18143799625585896614,1795420800000,null],[0.000133668291754341152315709777807170,0.000137957636987854013238580968257228,0.000126884862758987011004096235738611,0.000130624529969324354705678286629219,1419.24203155544339415457,1795424400000,58],[0.000130624529969324354705678286629219,0.000134540727316992832425482079125811,0.000121004855616665726718716954161853,0.000123269671257707501800816822352535,2088.02626228967179385814,1795"
+       },
+       {
+        "id": "r0aij",
+        "endpoint": "/v1/dex/holders/count",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:49.630Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 272,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:49.674Z",
+        "latencyMs": 523,
+        "cache": "live",
+        "sha256": "7e030a6bb8637362079ec486c42209da90bc47422a07b0e292970a1b74fb3d56",
+        "excerpt": "{\"data\":{\"platformId\":16,\"count\":\"10105\",\"tokenAddress\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\"},\"status\":{\"timestamp\":\"2026-12-07T07:48:49.630Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":272,\"credit_count\":1}}"
+       },
+       {
+        "id": "r000q",
+        "endpoint": "/v1/dex/holders/trend/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "interval": "1d",
+         "from": 1796010528961,
+         "to": 1796615328961,
+         "limit": 7
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:49.636Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 186,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:49.971Z",
+        "latencyMs": 1010,
+        "cache": "live",
+        "sha256": "93cb0b90d783fe093bb75f913953269e23ab26440f2b143303d3b455f75a798c",
+        "excerpt": "{\"data\":[{\"ts\":\"1796083200000\",\"endTs\":\"1796169600000\",\"platform\":16,\"tokenAddress\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"holders\":\"6015\",\"holdingRatioOfTop100\":\"0.8327025197\",\"holdingRatioOfTop50\":\"0.6972079531\",\"holdingRatioOfTop10\":\"0.3849193481\",\"totalBalanceOfTop100\":\"793247729.105767\",\"totalBalanceOfTop50\":\"664173114.007874\",\"totalBalanceOfTop10\":\"366681247.523159\",\"biggerThan10DHolders\":\"510\",\"avgBalanceAllHolders\":\"135814.625586448379052369\",\"avgBalanceOfTop100\":\"7932477.29105767\",\"tagHolder\":\"[{\\\"tag\\\":\\\"tag_dev\\\",\\\"tb\\\":0,\\\"hr\\\":0E-18,\\\"hc\\\":\\\"0\\\"},{\\\"tag\\\":\\\"tag_sniper\\\",\\"
+       },
+       {
+        "id": "r0cwo",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128738,
+         "endTime": 1796633328738
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:49.071Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 242,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:49.116Z",
+        "latencyMs": 377,
+        "cache": "live",
+        "sha256": "268e6e4a39bbbc55b960d5b52234c741ecd6f7c3bf22c49d969502b813159083",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTURVNU1EQXdNREFzTkRjNE16azJNalF6TERRd05TdzRNVEF3TkRBc01UTXpNVFEyTmpNMk5qUTVYUT09\",\"lcs\":[{\"ts\":\"1796632462000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"QI\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":4.553965358,\"tu\":284.176426915363886803,\"m\":\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"txn\":\"22rYbNnQ8MDqWnaggHtxe4aJPHtUn9ZcKSzU9RykJEavAja1p56mcWQpfvSuXmE73vcvLC6cRAbawQz4UFLDmkRD\",\"h\":\"478520801\",\"txId\":\"313\",\"lgid\":\"6"
+       },
+       {
+        "id": "r0cxu",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128738,
+         "endTime": 1796633328738,
+         "lastId": "AVd6RTNPVFkyTURVNU1EQXdNREFzTkRjNE16azJNalF6TERRd05TdzRNVEF3TkRBc01UTXpNVFEyTmpNMk5qUTVYUT09"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:52.074Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 260,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:52.370Z",
+        "latencyMs": 696,
+        "cache": "live",
+        "sha256": "5ff3ddc3bc862e6026820997f0f23e35a5b9a9ceef971addadf97cb36df3776c",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTURJeU1UUXdNREFzTkRjNE16YzRPVE16TERreUxERTROREF5TUN3eE1UVTVOalkyTmpRME1qbGQ=\",\"lcs\":[{\"ts\":\"1796605899000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"QI\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":-7.14869015,\"tu\":-433.857840385153754229,\"m\":\"AEz37QhKWHnVNZS5ZdDFiSwZXuMHwcEskMVBENZZcWTi\",\"txn\":\"2hnWYEj3cVw1CCtCzibtm57Cmve3zme1G1Rf9Um71FkZMK3TLdacRL6fnLDZat7Ps75SW1yBuAEH4zMbkNkZoZHN\",\"h\":\"478396240\",\"txId\":\"301\",\"lgid\":\"6"
+       },
+       {
+        "id": "r0cyi",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128738,
+         "endTime": 1796633328738,
+         "lastId": "AVd6RTNPVFkyTURJeU1UUXdNREFzTkRjNE16YzRPVE16TERreUxERTROREF5TUN3eE1UVTVOalkyTmpRME1qbGQ="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:52.886Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 269,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:53.174Z",
+        "latencyMs": 703,
+        "cache": "live",
+        "sha256": "6eedd88f76f86379ceee7a2f89ad888774c0d02f0f1b5d39e26a13c68c98012d",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxT1RnNE5ESXdNREFzTkRjNE16WXpNVEUyTERNMU5pdzNNVEl3TWpBc09UZzNPRFkzTURrd01EQmQ=\",\"lcs\":[{\"ts\":\"1796602037000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"QI\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":5.208576933,\"tu\":318.448159513076618566,\"m\":\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"txn\":\"54CrkoGbKCBD2QoCrtTBciYMyaRWvT1MmVN5wMPZUrgdzAKt2gEAnjSGhszUY84PckkyguSEoCjpaYkdqQvUHpwT\",\"h\":\"478378097\",\"txId\":\"237\",\"lgid\":\"47410"
+       },
+       {
+        "id": "r0cz6",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128738,
+         "endTime": 1796633328738,
+         "lastId": "AVd6RTNPVFkxT1RnNE5ESXdNREFzTkRjNE16WXpNVEUyTERNMU5pdzNNVEl3TWpBc09UZzNPRFkzTURrd01EQmQ="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:53.712Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 295,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:54.977Z",
+        "latencyMs": 1703,
+        "cache": "live",
+        "sha256": "58b758525c22ed0e3a1f85c3ad346a2acb04bf3e26c391a3b17892047f0e5e3c",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxT0RNNE5Ea3dNREFzTkRjNE1qa3lPREkyTERFME15d3lPRFl3TURBc01USTBOVFUyTkRjd056TTRYUT09\",\"lcs\":[{\"ts\":\"1796598495000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"QI\",\"t1s\":\"SOL\",\"a0\":0,\"a1\":-3.999969046,\"tu\":-243.287140093598172853,\"m\":\"8AoUJAUyJs8opQSoyqPzsoXxYfCGhFjA4tkcJZzHWadD\",\"txn\":\"3HBHMRTfjxX3C36zy5Wrt5iB7MGjKrZoEYo7vJxftj747cKLXHwazWNWg9zYftit4nXDv3qtGsLLFbySYxC3upcV\",\"h\":\"478361486\",\"txId\":\"46\",\"lgid"
+       },
+       {
+        "id": "r0czr",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128738,
+         "endTime": 1796633328738,
+         "lastId": "AVd6RTNPVFkxT0RNNE5Ea3dNREFzTkRjNE1qa3lPREkyTERFME15d3lPRFl3TURBc01USTBOVFUyTkRjd056TTRYUT09"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:55.379Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 262,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:55.774Z",
+        "latencyMs": 701,
+        "cache": "live",
+        "sha256": "61fa9bf12e0a51dd2af00dc4739d9f1a0f128d4b3d8d1e9af276031a3a8ffdf2",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxT0RBM01EVXdNREFzTkRjNE1qYzRNRGN3TERZNExERXpOakEyTkN3eE1EY3pOelkzTVRnM09EQmQ=\",\"lcs\":[{\"ts\":\"1796583704000\",\"tp\":\"remove\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"QI\",\"t1s\":\"SOL\",\"a0\":-23852.034904,\"a1\":-1.681404443,\"tu\":-126.579030166330035063,\"m\":\"US8KHWA2718oy29RDk31xv9PbX5uoJYanJr6NSCDM88\",\"txn\":\"5agR3SBmMXnrTo7JDtjAwcyr83oKuTK1mAW7e6QQa1FGsfNaRrdjC342VHPD7F1MNDrcMocYeyPV31VZQFRUHCrr\",\"h\":\"478292142\",\"txId\":\"34"
+       },
+       {
+        "id": "r000i",
+        "endpoint": "/v1/dex/security/detail",
+        "method": "GET",
+        "params": {
+         "platformName": "solana",
+         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:49.431Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 179,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:49.576Z",
+        "latencyMs": 616,
+        "cache": "live",
+        "sha256": "5d647ac01c977d8b262268b7d41dee9a5aefce1b8b6da8f4b1305f426df402f9",
+        "excerpt": "{\"data\":[{\"platformName\":\"Solana\",\"platformId\":16,\"tokenContractAddress\":\"8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ\",\"securityLevel\":\"safe\",\"categoryLevel\":\"safe\",\"extra\":{\"isFlaggedByVendor\":false,\"isVerified\":true,\"isReported\":false,\"source\":\"W3W\"},\"securityItems\":[{\"code\":\"Honeypot Risk Not Found\",\"riskCode\":\"honeypot\",\"riskyLevel\":\"g\",\"isHit\":false,\"order\":12,\"des\":\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\",\"groupId\":\"TRADE_RISK\"},{\"code\":\"Unusual Buy Tax Not Found\",\"riskCode\":\"unusual_buy_tax\",\"riskyLevel\":\"g\",\"isHit\":fa"
+       },
+       {
+        "id": "r0cwl",
+        "endpoint": "/v4/dex/spot-pairs/latest",
+        "method": "GET",
+        "params": {
+         "network_slug": "solana",
+         "dex_slug": "meteora-dlmm",
+         "sort": "volume_24h",
+         "sort_dir": "desc",
+         "limit": 100,
+         "liquidity_min": 20000,
+         "volume_24h_min": 50000
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:46.803Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 573,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:47.569Z",
+        "latencyMs": 1477,
+        "cache": "live",
+        "sha256": "3f927eccd97d1170509cd72db9f7c89be922ea9bc1994f659349cb5ea933bb74",
+        "excerpt": "{\"data\":[{\"quote\":[{\"convert_id\":\"2781\",\"price\":0.995558211628651999741935483870967742,\"price_by_quote_asset\":0.996805780636458268,\"last_updated\":\"2026-12-06T23:15:03.000Z\",\"volume_24h\":1309918677.689290302503435152,\"percent_change_price_1h\":0,\"percent_change_price_24h\":0.0001,\"liquidity\":20536658.127200914124538582,\"fully_diluted_value\":930840894783.058242646190677292129032318386705806}],\"scroll_id\":\"MTAw\",\"contract_address\":\"HybrA2CRz2g7tCLiNCHzimvAJ2WVfUNxNmbfzaqXxC4D\",\"name\":\"\u054d\u0405\u216e\u03a4/U\u0405\u2064DT\",\"base_asset_id\":null,\"base_asset_ucid\":null,\"base_asset_name\":\"\u054d\u0405\u216e\u03a4\",\"base_asset_symbol\":\"\u054d\u0405\u216e\u03a4\",\"base_a"
+       },
+       {
+        "id": "r0akx",
+        "endpoint": "/v1/dex/token/pools",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "size": 100
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:53.763Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 625,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:54.668Z",
+        "latencyMs": 1599,
+        "cache": "live",
+        "sha256": "b852bc29b0127821ed6b2a81e19591bc0c5839a7408d78f8f5353a575180d97f",
+        "excerpt": "{\"data\":[{\"addr\":\"7a8xxAJBELDo6P9dikSYctdw6ce8F4mWr3ahcAD8Ao49\",\"v24\":\"174152.722124356019017148\",\"pubAt\":\"1784833617000\",\"t0\":{\"addr\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"lg\":\"https://s2.coinmarketcap.com/static/img/coins/64x64/42022.png\",\"n\":\"STONK\",\"sym\":\"STONK\",\"liq\":\"8115895.483210139\",\"liqUsd\":\"387140.151579270102489919\"},\"t1\":{\"addr\":\"XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W\",\"lg\":\"https://s2.coinmarketcap.com/static/img/coins/64x64/37006.png\",\"n\":\"SP500 xStock\",\"sym\":\"SPYx\",\"liq\":\"667.27993571\",\"liqUsd\":\"490034.432176685071496903\"},\"bidx\":0,\"exid\":10557,\"exn\":\"Raydium (CL"
+       },
+       {
+        "id": "r0cxs",
+        "endpoint": "/v1/k-line/candles",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "interval": "1h",
+         "unit": "usd",
+         "limit": 336,
+         "from": 1795423728774,
+         "to": 1796633328774
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:51.956Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 322,
+         "credit_count": 4
+        },
+        "fetchedAt": "2026-12-07T08:48:52.276Z",
+        "latencyMs": 802,
+        "cache": "live",
+        "sha256": "399698b0d16f0fe3b3dd4d959c06e4d448448a50c90857e7c28a13f036ef528d",
+        "excerpt": "{\"data\":[[0.037426999402340113643763854285314515,0.038337249776045395147079234039201261,0.036853993550805849129380692389435022,0.037126871916117853720491484787058164,99469.63461747895507313977,1795424400000,256],[0.037126871916117853720491484787058164,0.037279542570370776591419285536787051,0.036813122538419618351619214008987693,0.037129674215731603779908720345915364,24253.93763054342565510228,1795428000000,149],[0.037129674215731603779908720345915364,0.037129674215731603779908720345915364,0.036817942988399931343727246424589630,0.036941572998332471130360503402633955,11456.51507989488276340043,1"
+       },
+       {
+        "id": "r0akp",
+        "endpoint": "/v1/dex/holders/count",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T07:48:53.302Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 182,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T07:48:53.376Z",
+        "latencyMs": 300,
+        "cache": "live",
+        "sha256": "94400be57413f77226540fd350b7c8260c900cb55ce7d72ab3b4cf8f8b83a583",
+        "excerpt": "{\"data\":{\"platformId\":16,\"count\":\"115741\",\"tokenAddress\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\"},\"status\":{\"timestamp\":\"2026-12-07T07:48:53.302Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":182,\"credit_count\":1}}"
+       },
+       {
+        "id": "r0029",
+        "endpoint": "/v1/dex/holders/trend/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "tokenAddress": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "interval": "1d",
+         "from": 1796010528978,
+         "to": 1796615328978,
+         "limit": 7
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:51.498Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 176,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:52.071Z",
+        "latencyMs": 800,
+        "cache": "live",
+        "sha256": "f581d003fe5dfef3642528396f0d1be2e9c197aed3b33c8ef09217328ac4ef32",
+        "excerpt": "{\"data\":[{\"ts\":\"1796083200000\",\"endTs\":\"1796169600000\",\"platform\":16,\"tokenAddress\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"holders\":\"112333\",\"holdingRatioOfTop100\":\"0.5601701954\",\"holdingRatioOfTop50\":\"0.4466686739\",\"holdingRatioOfTop10\":\"0.2085325702\",\"totalBalanceOfTop100\":\"429039145.874671752\",\"totalBalanceOfTop50\":\"342107359.414327478\",\"totalBalanceOfTop10\":\"159716879.897337047\",\"biggerThan10DHolders\":\"17158\",\"avgBalanceAllHolders\":\"6753.57467427061735198\",\"avgBalanceOfTop100\":\"4290391.45874671752\",\"tagHolder\":\"[{\\\"tag\\\":\\\"tag_dev\\\",\\\"tb\\\":25733.89421975900000000000000000000000000"
+       },
+       {
+        "id": "r0cxq",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:51.844Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 225,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:52.176Z",
+        "latencyMs": 700,
+        "cache": "live",
+        "sha256": "2d28688acc442a0cfc7cba2472f2d25fa145b69dc140ef51861e57f0c99ac1ab",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTVRjMU5ESXdNREFzTkRjNE5EVXdOelkyTERFd09Td3lNVGd3TWpNc09ERTJNRFk0TVRjd01UZGQ=\",\"lcs\":[{\"ts\":\"1796633296000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"STONK\",\"t1s\":\"SOL\",\"a0\":18666.90141758,\"a1\":0.001721768,\"tu\":922.618196082098485118,\"m\":\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\",\"txn\":\"65Ec84WPmFs19SKEgJ8XGeLens5aMVomedDESiMZqkjdqJq4zqHhn6Yz7emR1gBNbXj9s3YVygasXrnJunyqvQZ8\",\"h\":\"478524726\",\"txId\":\"17"
+       },
+       {
+        "id": "r0cyc",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkyTVRjMU5ESXdNREFzTkRjNE5EVXdOelkyTERFd09Td3lNVGd3TWpNc09ERTJNRFk0TVRjd01UZGQ="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:52.668Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 241,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:52.978Z",
+        "latencyMs": 609,
+        "cache": "live",
+        "sha256": "a3f77198152bbe192c84c2c009a36bad7b77d97d167aabcb0840c944c49cf10b",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTURreE5qTXdNREFzTkRjNE5ERXhOVEkzTERJNE15dzFOall3TkRFc01USXdNall4TmpnM05EY3lYUT09\",\"lcs\":[{\"ts\":\"1796617050000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"STONK\",\"t1s\":\"SOL\",\"a0\":18642.269023912,\"a1\":0,\"tu\":877.437279421011239128,\"m\":\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\",\"txn\":\"4GkhqRCGbfCq8jf3t8PuYEciA4RL9FiD1DP8K519BsYkYydoHchcFT5REFsnGm67VVKgZVwgRm1hT5F1AVRpCPbF\",\"h\":\"478448463\",\"txId\":\"323\",\"l"
+       },
+       {
+        "id": "r0cz0",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkyTURreE5qTXdNREFzTkRjNE5ERXhOVEkzTERJNE15dzFOall3TkRFc01USXdNall4TmpnM05EY3lYUT09"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:53.393Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 232,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:54.870Z",
+        "latencyMs": 1801,
+        "cache": "live",
+        "sha256": "a677e6090ff603025ba919bb0ca50dedf5c0f9f7d447a19db5b6e53e95599b49",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkyTURRMU1EUXdNREFzTkRjNE16ZzVOamd5TERReExEZ3lNREl3TERnMU9UQXhPRFEwT1RJd1hRPT0=\",\"lcs\":[{\"ts\":\"1796609163000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"STONK\",\"t1s\":\"SOL\",\"a0\":20883.231762174,\"a1\":8.779602126,\"tu\":1568.876294419705625662,\"m\":\"HAWK3BVnwptKRFYfVoVGhBc2TYxpyG9jmAbkHeW9tyKE\",\"txn\":\"4SMAp7tHBiwVnzXFZaHnwQRGgwJcY3AtWLhztcydoTVyhXyjhCf8N6uTctvk4guWG9RZNz9BXaD2BSKmrZUAefXk\",\"h\":\"478411527\",\"txId\":\""
+       },
+       {
+        "id": "r0czj",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkyTURRMU1EUXdNREFzTkRjNE16ZzVOamd5TERReExEZ3lNREl3TERnMU9UQXhPRFEwT1RJd1hRPT0="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:55.253Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 235,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:55.471Z",
+        "latencyMs": 596,
+        "cache": "live",
+        "sha256": "4e9d9554ccc0623c56da461170ec31d31ea422cdf36909e437c97d5ed1d5ce2b",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxT1RRMk56SXdNREFzTkRjNE16UXpOVFUxTERjc01UUXdNak1zTlRFMU5ESXhNelkxTXpCZA==\",\"lcs\":[{\"ts\":\"1796604040000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"STONK\",\"t1s\":\"SOL\",\"a0\":6206.810649067,\"a1\":0,\"tu\":305.83507824397278993,\"m\":\"F6b6NSRUwoGaYUQM81Uk9jYPUY6WrhLSBSWULw6o8TVP\",\"txn\":\"5vwzYeZQ5QB7dZoSPE9S62BFnZHRRM9y9qfZZ7QzwxkxPoB1xVPoCvtTP4YFohMhMrJ7HmcCJniyw7riVGJdg8wY\",\"h\":\"478387497\",\"txId\":\"298\",\"lgid\":\"5960"
+       },
+       {
+        "id": "r0d00",
+        "endpoint": "/v1/dex/liquidity-change/list",
+        "method": "GET",
+        "params": {
+         "platform": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+         "sortBy": "ts",
+         "sortType": "desc",
+         "limit": 100,
+         "minVolume": 100,
+         "startTime": 1796374128774,
+         "endTime": 1796633328774,
+         "lastId": "AVd6RTNPVFkxT1RRMk56SXdNREFzTkRjNE16UXpOVFUxTERjc01UUXdNak1zTlRFMU5ESXhNelkxTXpCZA=="
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:55.744Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 223,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:56.169Z",
+        "latencyMs": 695,
+        "cache": "live",
+        "sha256": "79895c9796ffcce1e5e23421d5f4e5afc370b03957d71ff9d0d42196c8ab56f5",
+        "excerpt": "{\"data\":{\"lastId\":\"AVd6RTNPVFkxT0RJeE1ESXdNREFzTkRjNE1qZzBOakkwTERRNUxEazRNRFl3TERrd01UazJPRFl3TXprd1hRPT0=\",\"lcs\":[{\"ts\":\"1796594572000\",\"tp\":\"add\",\"eid\":9882,\"en\":\"Meteora DLMM\",\"f\":\"LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo\",\"t0a\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"t1a\":\"So11111111111111111111111111111111111111112\",\"t0s\":\"STONK\",\"t1s\":\"SOL\",\"a0\":17518.27497162,\"a1\":0.000006586,\"tu\":898.819069232061700633,\"m\":\"Eyn637kA98z9aP9mDKCLAUDfczzLFYvbnP35TfCtMNRx\",\"txn\":\"4GcHd2e3NKBR9pGkzbbiNbjdUg2UQ1Th9aU5Msy4APer6z1UQ45pt1z8MUQD8ehojECDtNj6CMWtJYcq7ex4dFjS\",\"h\":\"478343091\",\"txId\":\"28"
+       },
+       {
+        "id": "r0028",
+        "endpoint": "/v1/dex/security/detail",
+        "method": "GET",
+        "params": {
+         "platformName": "solana",
+         "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T03:48:51.505Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 187,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T03:48:51.977Z",
+        "latencyMs": 708,
+        "cache": "live",
+        "sha256": "23202165fa4ee80e4ac402f3e89a0a3b9b21801034341e413bfe648cbb431850",
+        "excerpt": "{\"data\":[{\"platformName\":\"Solana\",\"platformId\":16,\"tokenContractAddress\":\"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx\",\"securityLevel\":\"safe\",\"categoryLevel\":\"safe\",\"extra\":{\"isFlaggedByVendor\":false,\"isVerified\":false,\"isReported\":false,\"source\":\"W3W\"},\"securityItems\":[{\"code\":\"Honeypot Risk Not Found\",\"riskCode\":\"honeypot\",\"riskyLevel\":\"g\",\"isHit\":false,\"order\":12,\"des\":\"A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.\",\"groupId\":\"TRADE_RISK\"},{\"code\":\"Unusual Buy Tax Not Found\",\"riskCode\":\"unusual_buy_tax\",\"riskyLevel\":\"g\",\"isHit\":f"
+       },
+       {
+        "id": "r0cwn",
+        "endpoint": "/v4/dex/spot-pairs/latest",
+        "method": "GET",
+        "params": {
+         "network_slug": "solana",
+         "dex_slug": "meteora-dlmm",
+         "sort": "volume_24h",
+         "sort_dir": "desc",
+         "limit": 100,
+         "liquidity_min": 20000,
+         "volume_24h_min": 50000,
+         "scroll_id": "MjAw"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T08:48:48.689Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 171,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T08:48:48.732Z",
+        "latencyMs": 260,
+        "cache": "live",
+        "sha256": "53cecb5ce91b7f63260427a381ec569230ebc2e91d44a046f8550a67b630c154",
+        "excerpt": "{\"data\":[],\"status\":{\"timestamp\":\"2026-12-07T08:48:48.689Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":171,\"credit_count\":1}}"
+       }
+      ]
+     }
+    },
+    "jsonrpc": "2.0",
+    "id": 3
+   }
+  ],
+  [
+   {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "tools/call",
+    "params": {
+     "name": "lp_market_regime",
+     "arguments": {}
+    }
+   },
+   {
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "LIVE with a CMC key. RISK_OFF (-2). Fear and Greed 4.0, Altcoin season 57.0, Total market cap 24h 8.1, SOL 7d -12.5, SOL 30d -32.0"
+      },
+      {
+       "type": "text",
+       "text": "{\"mode\":\"keyed\",\"asOf\":\"2026-12-07T09:45:18.873Z\",\"degraded\":null,\"blocked\":[],\"label\":\"LIVE with a CMC key.\",\"regime\":\"RISK_OFF\",\"points\":-2,\"inputs\":[{\"name\":\"Fear and Greed\",\"metric\":{\"value\":4,\"unit\":\"index\",\"label\":\"LIVE\",\"receiptIds\":[\"r0efk\"]},\"vote\":-1,\"detail\":\"Extreme fear\"},{\"name\":\"Altcoin season\",\"metric\":{\"value\":57,\"unit\":\"index\",\"label\":\"LIVE\",\"receiptIds\":[\"r0efg\"]},\"vote\":0,\"detail\":\"CMC Altcoin Season Index\"},{\"name\":\"Total market cap 24h\",\"metric\":{\"value\":8.12588419,\"unit\":\"pct\",\"label\":\"LIVE\",\"receiptIds\":[\"r0efh\"]},\"vote\":1,\"detail\":\"change since yesterday\"},{\"name\":\"SOL 7d\",\"metric\":{\"value\":-12.512308432701,\"unit\":\"pct\",\"label\":\"LIVE\",\"receiptIds\":[\"r0efj\"]},\"vote\":-1,\"detail\":\"7-day change\"},{\"name\":\"SOL 30d\",\"metric\":{\"value\":-31.99010930077253,\"unit\":\"pct\",\"label\":\"DERIVED\",\"receiptIds\":[\"r0efi\"],\"note\":\"from 30 daily candles\"},\"vote\":-1,\"detail\":\"30-day change\"}],\"errors\":[],\"rules\":{\"fearGreed\":{\"low\":25,\"high\":60},\"altSeason\":{\"low\":25,\"high\":60},\"marketCap24h\":{\"low\":-3,\"high\":3},\"native7d\":{\"low\":-8,\"high\":8},\"native30d\":{\"low\":-15,\"high\":15},\"riskOffAt\":-2,\"riskOnAt\":2},\"receipts\":[{\"id\":\"r0efk\",\"endpoint\":\"/v3/fear-and-greed/latest\",\"method\":\"GET\",\"params\":{},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T09:06:20.757Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":3,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T09:06:20.800Z\",\"latencyMs\":246,\"cache\":\"live\",\"sha256\":\"1dce779a402d5068278dd2bdce5be180ffacfe27159934b52508b8dfd9da37c9\",\"excerpt\":\"{\\\"data\\\":{\\\"value\\\":4,\\\"update_time\\\":\\\"2026-12-07T08:53:10.022Z\\\",\\\"value_classification\\\":\\\"Extreme fear\\\"},\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T09:06:20.757Z\\\",\\\"error_code\\\":\\\"0\\\",\\\"error_message\\\":\\\"\\\",\\\"elapsed\\\":3,\\\"credit_count\\\":1}}\"},{\"id\":\"r0efg\",\"endpoint\":\"/v1/altcoin-season-index/latest\",\"method\":\"GET\",\"params\":{},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T09:06:20.630Z\",\"error_code\":\"0\",\"error_message\":null,\"elapsed\":4,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T09:06:20.668Z\",\"latencyMs\":112,\"cache\":\"live\",\"sha256\":\"649e89760fcf41b761a384109cf4baeda497f2be003d434a6e6f9aa84de19b76\",\"excerpt\":\"{\\\"data\\\":{\\\"altcoin_index\\\":57,\\\"altcoin_marketcap\\\":784971423663.45,\\\"snapshot_time\\\":\\\"2026-12-07T09:03:00Z\\\",\\\"yearly_high\\\":71,\\\"yearly_high_date\\\":\\\"2026-12-05\\\",\\\"yearly_low\\\":14,\\\"yearly_low_date\\\":\\\"2025-12-19\\\"},\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-07T09:06:20.630Z\\\",\\\"error_code\\\":0,\\\"error_message\\\":null,\\\"elapsed\\\":4,\\\"credit_count\\\":1,\\\"notice\\\":null}}\"},{\"id\":\"r0efh\",\"endpoint\":\"/v1/global-metrics/quotes/latest\",\"method\":\"GET\",\"params\":{\"convert\":\"USD\"},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T09:06:20.633Z\",\"error_code\":\"0\",\"error_message\":null,\"elapsed\":9,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T09:06:20.674Z\",\"latencyMs\":117,\"cache\":\"live\",\"sha256\":\"b93fdfe663347692de33ef884fcc684f2fe6ee69f979eaf31af79f27a14bc513\",\"excerpt\":\"{\\\"data\\\":{\\\"quote\\\":{\\\"USD\\\":{\\\"total_market_cap\\\":1763349602109.7925000000,\\\"total_volume_24h\\\":93084894400.9700000000,\\\"total_volume_24h_reported\\\":600248945233.5300000000,\\\"altcoin_volume_24h\\\":46031452026.7415000000,\\\"altcoin_volume_24h_reported\\\":329678522087.3443600000,\\\"altcoin_market_cap\\\":785322005653.6826000000,\\\"defi_volume_24h\\\":9956930595.9475120000,\\\"defi_market_cap\\\":54707446747.2477650000,\\\"defi_volume_24h_reported\\\":121484134961.0182000000,\\\"defi_24h_percentage_change\\\":-32.4090583782,\\\"stablecoin_volume_24h\\\":92270827457.2933500000,\\\"stablecoin_volume_24h_reported\\\":579595620927.8254000000,\\\"stablecoin_ma\"},{\"id\":\"r0efj\",\"endpoint\":\"/v3/cryptocurrency/quotes/latest\",\"method\":\"GET\",\"params\":{\"id\":5426},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T09:06:20.759Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":8,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T09:06:20.797Z\",\"latencyMs\":239,\"cache\":\"live\",\"sha256\":\"4b6fb3a5b820133e4df12328d26c814d261a94705d9bc8154877c102ceee083e\",\"excerpt\":\"{\\\"data\\\":[{\\\"tags\\\":[{\\\"slug\\\":\\\"pos\\\",\\\"name\\\":\\\"PoS\\\",\\\"category\\\":\\\"ALGORITHM\\\"},{\\\"slug\\\":\\\"platform\\\",\\\"name\\\":\\\"Platform\\\",\\\"category\\\":\\\"CATEGORY\\\"},{\\\"slug\\\":\\\"solana-ecosystem\\\",\\\"name\\\":\\\"Solana Ecosystem\\\",\\\"category\\\":\\\"PLATFORM\\\"},{\\\"slug\\\":\\\"cms-holdings-portfolio\\\",\\\"name\\\":\\\"CMS Holdings Portfolio\\\",\\\"category\\\":\\\"CATEGORY\\\"},{\\\"slug\\\":\\\"kenetic-capital-portfolio\\\",\\\"name\\\":\\\"Kenetic Capital Portfolio\\\",\\\"category\\\":\\\"CATEGORY\\\"},{\\\"slug\\\":\\\"alameda-research-portfolio\\\",\\\"name\\\":\\\"Alameda Research Portfolio\\\",\\\"category\\\":\\\"CATEGORY\\\"},{\\\"slug\\\":\\\"multicoin-capital-portfolio\\\",\\\"name\\\":\\\"Multicoin Capital Portfolio\\\",\\\"category\\\":\\\"CATEGORY\\\"},{\\\"slug\\\":\\\"okx-ventur\"},{\"id\":\"r0efi\",\"endpoint\":\"/v5/cryptocurrency/ohlcv/historical\",\"method\":\"GET\",\"params\":{\"id\":5426,\"interval\":\"1d\",\"count\":30},\"mode\":\"keyed\",\"httpStatus\":200,\"cmcStatus\":{\"timestamp\":\"2026-12-07T09:06:20.712Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":13,\"credit_count\":1},\"fetchedAt\":\"2026-12-07T09:06:20.748Z\",\"latencyMs\":189,\"cache\":\"live\",\"sha256\":\"25eb0e8379a4a124592bb4ff57832994a1bb251741fa2d7a84a6de274aba2d9a\",\"excerpt\":\"{\\\"data\\\":[[90.05942916501239,90.523780125039181,88.720133713596638,89.66865338403326,843295009.58,52997518701.75,\\\"2026-11-07T00:00:00.000Z\\\",\\\"2026-11-07T02:13:00.000Z\\\",\\\"2026-11-07T21:20:00.000Z\\\",\\\"2026-11-07T23:59:59.999Z\\\"],[89.66865338403326,89.752970653983525,85.580725091482662,86.24284107127683,1859820698.09,50976582274.19,\\\"2026-11-08T00:00:00.000Z\\\",\\\"2026-11-08T13:23:00.000Z\\\",\\\"2026-11-08T22:38:00.000Z\\\",\\\"2026-11-08T23:59:59.999Z\\\"],[86.24284107127683,88.22848247367844,85.266606223365926,86.54930519622633,2612425276.15,51163596417.5,\\\"2026-11-09T00:00:00.000Z\\\",\\\"2026-11-09T02:35:00.000Z\\\",\\\"2026-11-0\"}]}"
+      }
+     ],
+     "structuredContent": {
+      "mode": "keyed",
+      "asOf": "2026-12-07T09:45:18.873Z",
+      "degraded": null,
+      "blocked": [],
+      "label": "LIVE with a CMC key.",
+      "regime": "RISK_OFF",
+      "points": -2,
+      "inputs": [
+       {
+        "name": "Fear and Greed",
+        "metric": {
+         "value": 4,
+         "unit": "index",
+         "label": "LIVE",
+         "receiptIds": [
+          "r0efk"
+         ]
+        },
+        "vote": -1,
+        "detail": "Extreme fear"
+       },
+       {
+        "name": "Altcoin season",
+        "metric": {
+         "value": 57,
+         "unit": "index",
+         "label": "LIVE",
+         "receiptIds": [
+          "r0efg"
+         ]
+        },
+        "vote": 0,
+        "detail": "CMC Altcoin Season Index"
+       },
+       {
+        "name": "Total market cap 24h",
+        "metric": {
+         "value": 8.12588419,
+         "unit": "pct",
+         "label": "LIVE",
+         "receiptIds": [
+          "r0efh"
+         ]
+        },
+        "vote": 1,
+        "detail": "change since yesterday"
+       },
+       {
+        "name": "SOL 7d",
+        "metric": {
+         "value": -12.512308432701,
+         "unit": "pct",
+         "label": "LIVE",
+         "receiptIds": [
+          "r0efj"
+         ]
+        },
+        "vote": -1,
+        "detail": "7-day change"
+       },
+       {
+        "name": "SOL 30d",
+        "metric": {
+         "value": -31.99010930077253,
+         "unit": "pct",
+         "label": "DERIVED",
+         "receiptIds": [
+          "r0efi"
+         ],
+         "note": "from 30 daily candles"
+        },
+        "vote": -1,
+        "detail": "30-day change"
+       }
+      ],
+      "errors": [],
+      "rules": {
+       "fearGreed": {
+        "low": 25,
+        "high": 60
+       },
+       "altSeason": {
+        "low": 25,
+        "high": 60
+       },
+       "marketCap24h": {
+        "low": -3,
+        "high": 3
+       },
+       "native7d": {
+        "low": -8,
+        "high": 8
+       },
+       "native30d": {
+        "low": -15,
+        "high": 15
+       },
+       "riskOffAt": -2,
+       "riskOnAt": 2
+      },
+      "receipts": [
+       {
+        "id": "r0efk",
+        "endpoint": "/v3/fear-and-greed/latest",
+        "method": "GET",
+        "params": {},
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T09:06:20.757Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 3,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T09:06:20.800Z",
+        "latencyMs": 246,
+        "cache": "live",
+        "sha256": "1dce779a402d5068278dd2bdce5be180ffacfe27159934b52508b8dfd9da37c9",
+        "excerpt": "{\"data\":{\"value\":4,\"update_time\":\"2026-12-07T08:53:10.022Z\",\"value_classification\":\"Extreme fear\"},\"status\":{\"timestamp\":\"2026-12-07T09:06:20.757Z\",\"error_code\":\"0\",\"error_message\":\"\",\"elapsed\":3,\"credit_count\":1}}"
+       },
+       {
+        "id": "r0efg",
+        "endpoint": "/v1/altcoin-season-index/latest",
+        "method": "GET",
+        "params": {},
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T09:06:20.630Z",
+         "error_code": "0",
+         "error_message": null,
+         "elapsed": 4,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T09:06:20.668Z",
+        "latencyMs": 112,
+        "cache": "live",
+        "sha256": "649e89760fcf41b761a384109cf4baeda497f2be003d434a6e6f9aa84de19b76",
+        "excerpt": "{\"data\":{\"altcoin_index\":57,\"altcoin_marketcap\":784971423663.45,\"snapshot_time\":\"2026-12-07T09:03:00Z\",\"yearly_high\":71,\"yearly_high_date\":\"2026-12-05\",\"yearly_low\":14,\"yearly_low_date\":\"2025-12-19\"},\"status\":{\"timestamp\":\"2026-12-07T09:06:20.630Z\",\"error_code\":0,\"error_message\":null,\"elapsed\":4,\"credit_count\":1,\"notice\":null}}"
+       },
+       {
+        "id": "r0efh",
+        "endpoint": "/v1/global-metrics/quotes/latest",
+        "method": "GET",
+        "params": {
+         "convert": "USD"
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T09:06:20.633Z",
+         "error_code": "0",
+         "error_message": null,
+         "elapsed": 9,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T09:06:20.674Z",
+        "latencyMs": 117,
+        "cache": "live",
+        "sha256": "b93fdfe663347692de33ef884fcc684f2fe6ee69f979eaf31af79f27a14bc513",
+        "excerpt": "{\"data\":{\"quote\":{\"USD\":{\"total_market_cap\":1763349602109.7925000000,\"total_volume_24h\":93084894400.9700000000,\"total_volume_24h_reported\":600248945233.5300000000,\"altcoin_volume_24h\":46031452026.7415000000,\"altcoin_volume_24h_reported\":329678522087.3443600000,\"altcoin_market_cap\":785322005653.6826000000,\"defi_volume_24h\":9956930595.9475120000,\"defi_market_cap\":54707446747.2477650000,\"defi_volume_24h_reported\":121484134961.0182000000,\"defi_24h_percentage_change\":-32.4090583782,\"stablecoin_volume_24h\":92270827457.2933500000,\"stablecoin_volume_24h_reported\":579595620927.8254000000,\"stablecoin_ma"
+       },
+       {
+        "id": "r0efj",
+        "endpoint": "/v3/cryptocurrency/quotes/latest",
+        "method": "GET",
+        "params": {
+         "id": 5426
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T09:06:20.759Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 8,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T09:06:20.797Z",
+        "latencyMs": 239,
+        "cache": "live",
+        "sha256": "4b6fb3a5b820133e4df12328d26c814d261a94705d9bc8154877c102ceee083e",
+        "excerpt": "{\"data\":[{\"tags\":[{\"slug\":\"pos\",\"name\":\"PoS\",\"category\":\"ALGORITHM\"},{\"slug\":\"platform\",\"name\":\"Platform\",\"category\":\"CATEGORY\"},{\"slug\":\"solana-ecosystem\",\"name\":\"Solana Ecosystem\",\"category\":\"PLATFORM\"},{\"slug\":\"cms-holdings-portfolio\",\"name\":\"CMS Holdings Portfolio\",\"category\":\"CATEGORY\"},{\"slug\":\"kenetic-capital-portfolio\",\"name\":\"Kenetic Capital Portfolio\",\"category\":\"CATEGORY\"},{\"slug\":\"alameda-research-portfolio\",\"name\":\"Alameda Research Portfolio\",\"category\":\"CATEGORY\"},{\"slug\":\"multicoin-capital-portfolio\",\"name\":\"Multicoin Capital Portfolio\",\"category\":\"CATEGORY\"},{\"slug\":\"okx-ventur"
+       },
+       {
+        "id": "r0efi",
+        "endpoint": "/v5/cryptocurrency/ohlcv/historical",
+        "method": "GET",
+        "params": {
+         "id": 5426,
+         "interval": "1d",
+         "count": 30
+        },
+        "mode": "keyed",
+        "httpStatus": 200,
+        "cmcStatus": {
+         "timestamp": "2026-12-07T09:06:20.712Z",
+         "error_code": "0",
+         "error_message": "",
+         "elapsed": 13,
+         "credit_count": 1
+        },
+        "fetchedAt": "2026-12-07T09:06:20.748Z",
+        "latencyMs": 189,
+        "cache": "live",
+        "sha256": "25eb0e8379a4a124592bb4ff57832994a1bb251741fa2d7a84a6de274aba2d9a",
+        "excerpt": "{\"data\":[[90.05942916501239,90.523780125039181,88.720133713596638,89.66865338403326,843295009.58,52997518701.75,\"2026-11-07T00:00:00.000Z\",\"2026-11-07T02:13:00.000Z\",\"2026-11-07T21:20:00.000Z\",\"2026-11-07T23:59:59.999Z\"],[89.66865338403326,89.752970653983525,85.580725091482662,86.24284107127683,1859820698.09,50976582274.19,\"2026-11-08T00:00:00.000Z\",\"2026-11-08T13:23:00.000Z\",\"2026-11-08T22:38:00.000Z\",\"2026-11-08T23:59:59.999Z\"],[86.24284107127683,88.22848247367844,85.266606223365926,86.54930519622633,2612425276.15,51163596417.5,\"2026-11-09T00:00:00.000Z\",\"2026-11-09T02:35:00.000Z\",\"2026-11-0"
+       }
+      ]
+     }
+    },
+    "jsonrpc": "2.0",
+    "id": 4
+   }
+  ]
+ ]
+}

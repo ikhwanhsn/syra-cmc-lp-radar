@@ -115,7 +115,12 @@ export function exitPlan(row: RadarRow): string {
       return 'CMC data for this pool looks wrong. Check the pool on the DEX before you act.';
     case 'TOO_THIN':
       return 'Little trading, so little fee income. No urgent exit signal.';
-    default:
+    default: {
+      const flow = row.enrichment?.flow;
+      if (flow && flow.netOutflowPct !== null && flow.netOutflowPct > RULES.cooled.maxNetOutflowPct) {
+        return `LPs pulled a net ${usd(-flow.netUsd)} in 24h (${flow.netOutflowPct.toFixed(0)}% of liquidity). Watch depth closely and be ready to leave.`;
+      }
       return 'No exit signal right now. Leave if price breaks your band bottom or an LP_EXODUS alert fires.';
+    }
   }
 }

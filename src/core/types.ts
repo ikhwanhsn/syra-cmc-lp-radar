@@ -70,6 +70,8 @@ export interface LpFlow {
   makers: number;
   largestRemoveUsd: number;
   largestRemovePct: number | null;
+  /** 24h removes minus adds, as a % of liquidity. Negative means net inflow. */
+  netOutflowPct: number | null;
   /** Hours of history behind these numbers (24 means the full window). */
   coverageHours: number;
   complete: boolean;

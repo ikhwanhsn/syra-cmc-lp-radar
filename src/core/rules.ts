@@ -29,6 +29,8 @@ export const RULES = {
     minDrawdownPct: 35,
     maxDrawdownPct: 70,
     minRepeatLps: 3,
+    /** Repeat LPs do not excuse a pool that lost this much of its liquidity in 24h. */
+    maxNetOutflowPct: 25,
   },
   repeatLp: { minTokens: 3, windowHours: 72, top: 50 },
   plan: { depthPct: 50, minHoldHours: 1, maxHoldHours: 24, maxPoolSharePct: 5 },
@@ -151,6 +153,14 @@ export function classify(pool: UniversePool, e: Enrichment | null): Verdict {
       lpOk,
       `${repeat?.present ?? 'unknown'} repeat LPs, net flow ${flow ? usd(flow.netUsd) : 'unknown'}${flow && !flow.complete ? ` over ${fmt(flow.coverageHours)}h of history` : ''}`,
       [...(flow?.receiptIds ?? []), ...(repeat?.receiptIds ?? [])],
+    ),
+    check(
+      `24h LP net outflow at most ${c.maxNetOutflowPct}% of liquidity`,
+      flow === null ? null : flow.netOutflowPct === null ? flow.netUsd >= 0 : flow.netOutflowPct <= c.maxNetOutflowPct,
+      flow
+        ? `${flow.netOutflowPct === null ? 'share unknown' : `${fmt(flow.netOutflowPct)}%`} (adds ${usd(flow.addUsd)}, removes ${usd(flow.removeUsd)}${flow.sharedPools > 1 ? `, shared by ${flow.sharedPools} pools of this pair` : ''})`
+        : 'unknown',
+      flow?.receiptIds ?? [],
     ),
   ];
 

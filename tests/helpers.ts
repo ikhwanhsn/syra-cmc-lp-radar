@@ -98,6 +98,7 @@ export const makeFlow = (over: Partial<LpFlow> = {}): LpFlow => ({
   makers: 4,
   largestRemoveUsd: 1500,
   largestRemovePct: 1.5,
+  netOutflowPct: -3,
   coverageHours: 24,
   complete: true,
   sharedPools: 1,

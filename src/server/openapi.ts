@@ -12,6 +12,8 @@ export const ROUTES = [
   ['post', '/api/watchlist', 'Watch a pool, with an optional price band', []],
   ['delete', '/api/watchlist/{address}', 'Stop watching a pool', ['address']],
   ['get', '/api/health', 'Health check', []],
+  ['get', '/api/version', 'Commit that is live and when it booted', []],
+  ['get', '/api/findings', 'Saved replay result for the cooled-runner thesis (docs/findings.json)', []],
 ] as const;
 
 export function openapi(baseUrl: string) {

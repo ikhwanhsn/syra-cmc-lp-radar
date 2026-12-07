@@ -10,7 +10,7 @@ import { findRepeatLps, presence } from '../src/core/repeatLps.js';
 import { classifyAt, replayToken, summarize } from '../src/core/replay.js';
 import { classify, RULES } from '../src/core/rules.js';
 import { band, scorePool } from '../src/core/score.js';
-import { eligible, toPool } from '../src/core/universe.js';
+import { cleanName, eligible, toPool } from '../src/core/universe.js';
 import { CHAINS, getChain, loadConfig, quoteSymbol, sameAddress } from '../src/config.js';
 import { spotPairSchema, type LiquidityChangeRow } from '../src/cmc/schemas.js';
 import type { Receipt } from '../src/cmc/receipts.js';
@@ -245,6 +245,29 @@ describe('classification', () => {
       'COOLED_RUNNER',
     );
   });
+  it('does not let repeat LPs excuse a heavy 24h outflow (the CLAUDIA case)', () => {
+    const e = makeEnrichment({
+      flow: makeFlow({ addUsd: 58_610, removeUsd: 216_930, netUsd: -158_320, netOutflowPct: 234, sharedPools: 4 }),
+    });
+    const verdict = classify(makePool(), e);
+    expect(verdict.classification).toBe('WATCH');
+    expect(verdict.reasons[0]).toContain('net outflow');
+    expect(verdict.reasons[0]).toContain('shared by 4 pools');
+  });
+  it('allows a small outflow and falls back to the sign when liquidity is unknown', () => {
+    expect(run(makePool(), makeEnrichment({ flow: makeFlow({ netUsd: -500, netOutflowPct: 25 }) }))).toBe(
+      'COOLED_RUNNER',
+    );
+    expect(
+      run(
+        makePool(),
+        makeEnrichment({
+          flow: makeFlow({ netUsd: -500, netOutflowPct: null }),
+          repeat: { present: 0, netUsd24h: 0, wallets: [], receiptIds: [] },
+        }),
+      ),
+    ).toBe('WATCH');
+  });
   it.each([
     ['age', makeEnrichment({ age: null })],
     ['volatility', makeEnrichment({ vol: null })],
@@ -368,6 +391,7 @@ describe('LP flow', () => {
       netUsd: -200,
       largestRemoveUsd: 300,
       largestRemovePct: 30,
+      netOutflowPct: 20,
       complete: false,
       coverageHours: 6,
       sharedPools: 2,
@@ -516,6 +540,12 @@ describe('plan', () => {
     r.pool.liquidity.value = null;
     expect(buildPlan({ ...r, enrichment: null }, null).band.bottomUsd).toBeNull();
   });
+  it('warns instead of saying no exit signal when LPs are leaving', () => {
+    const r = row({ verdict: { classification: 'WATCH', reasons: [], missing: [], checks: [] } });
+    r.enrichment = makeEnrichment({ flow: makeFlow({ netUsd: -158_320, netOutflowPct: 234 }) });
+    expect(exitPlan(r)).toContain('234% of liquidity');
+    expect(exitPlan(r)).not.toContain('No exit signal');
+  });
   it.each(['RISK_BLOCK', 'FRENZY', 'DATA_SUSPECT', 'TOO_THIN', 'WATCH'] as const)(
     'has exit text for %s',
     (classification) => {
@@ -623,5 +653,13 @@ describe('config', () => {
     expect(quoteSymbol(getChain('bsc'), '0x55D398326f99059fF775485246999027B3197955')).toBe('USDT');
     expect(sameAddress('0xAb', '0xaB')).toBe(true);
     expect(sameAddress('Ab', 'aB')).toBe(false);
+  });
+});
+
+describe('token names', () => {
+  it('masks slurs and leaves ordinary names alone', () => {
+    expect(cleanName('Nigga Its Over')).toBe('N**** Its Over');
+    expect(cleanName('Wrapped SOL')).toBe('Wrapped SOL');
+    expect(cleanName('Niger Delta')).toBe('Niger Delta');
   });
 });

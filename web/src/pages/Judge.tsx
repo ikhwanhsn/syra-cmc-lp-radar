@@ -1,4 +1,5 @@
 import { useApi, type MethodData, type RadarData, type UsageData } from '../api';
+import { Headline, Thesis } from '../Thesis';
 import { CopyLine, Notice, PageHead, Panel, ago, utc } from '../ui';
 
 const REPO = 'https://github.com/ikhwanhsn/syra-cmc-lp-radar';
@@ -79,6 +80,7 @@ export function Judge() {
         No sign-up. This server is running on {live}. It uses {rest} CMC REST endpoints and {ws} WebSocket channels, and
         it never trades or signs.
       </PageHead>
+      {radar.ready && <Headline scan={radar} />}
       <ol className="grid gap-3">
         {steps.map(([title, body], index) => (
           <li key={title} className="flex gap-4 rounded-2xl border border-line bg-panel px-5 py-4">
@@ -90,6 +92,7 @@ export function Judge() {
           </li>
         ))}
       </ol>
+      <Thesis />
       <Panel title="For agents and terminals">
         <p className="mb-3 text-soft">The same answers, with receipts, over REST and MCP. No key needed here.</p>
         <div className="grid gap-2">

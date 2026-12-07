@@ -7,6 +7,14 @@ import { derived, direct, missing } from './metric.js';
 import { RULES } from './rules.js';
 import type { UniversePool, UniverseStats } from './types.js';
 
+// Token names are free text set by whoever launched the token. Slurs are masked for display;
+// the receipt still holds the raw CMC response.
+const SLURS = /\b(n[i1]gg(?:a|er|az?|uh)s?|f[a@]gg?(?:ot)?s?|k[i1]kes?|ch[i1]nks?|retards?)\b/gi;
+
+export function cleanName(name: string): string {
+  return name.replace(SLURS, (word) => `${word[0]}${'*'.repeat(word.length - 1)}`);
+}
+
 export function toPool(row: SpotPair, chain: ChainConfig, receipt: Receipt): UniversePool {
   const quote = row.quote[0] as SpotPair['quote'][number];
   const baseIsQuoteAsset = quoteSymbol(chain, row.base_asset_contract_address) !== undefined;
@@ -22,12 +30,12 @@ export function toPool(row: SpotPair, chain: ChainConfig, receipt: Receipt): Uni
   const base = {
     address: row.base_asset_contract_address,
     symbol: row.base_asset_symbol,
-    name: row.base_asset_name,
+    name: cleanName(row.base_asset_name),
   };
   const other = {
     address: row.quote_asset_contract_address,
     symbol: row.quote_asset_symbol,
-    name: row.quote_asset_name,
+    name: cleanName(row.quote_asset_name),
   };
 
   const liquidity = quote.liquidity;

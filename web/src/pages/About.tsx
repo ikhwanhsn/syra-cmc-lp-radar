@@ -20,7 +20,7 @@ export function About() {
     ['TOO_THIN', `Turnover below ${r.thin.turnover}x and hourly volatility below ${r.thin.hourlyVolPct}%.`],
     [
       'COOLED_RUNNER',
-      `Age ${r.cooled.minAgeHours}h to ${r.cooled.maxAgeHours / 24} days, turnover ${r.cooled.minTurnover}x to ${r.cooled.maxTurnover}x, hourly volatility up to ${r.cooled.maxHourlyVolPct}%, ${r.cooled.minDrawdownPct}% to ${r.cooled.maxDrawdownPct}% below the 14-day high, and either ${r.cooled.minRepeatLps}+ repeat LPs or LP net flow not negative.`,
+      `Age ${r.cooled.minAgeHours}h to ${r.cooled.maxAgeHours / 24} days, turnover ${r.cooled.minTurnover}x to ${r.cooled.maxTurnover}x, hourly volatility up to ${r.cooled.maxHourlyVolPct}%, ${r.cooled.minDrawdownPct}% to ${r.cooled.maxDrawdownPct}% below the 14-day high, and either ${r.cooled.minRepeatLps}+ repeat LPs or LP net flow not negative. Repeat LPs never excuse a 24h net outflow above ${r.cooled.maxNetOutflowPct}% of liquidity.`,
     ],
     ['WATCH', 'Everything else, including pools with missing inputs.'],
   ];

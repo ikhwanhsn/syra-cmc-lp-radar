@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { App } from './app.js';
 import { ENDPOINTS, WS_CHANNELS } from './cmc/endpoints.js';
 import type { Receipt } from './cmc/receipts.js';
@@ -120,6 +121,7 @@ export function methodView() {
       'DLMM pool candles came back empty, keyless and with a Startup key, so volatility and drawdown fall back to token candles.',
       'Keyless and Basic keys reject time windows, so LP history covers the latest pages only. Coverage hours are shown.',
       'A repeat LP counts as present when their latest seen event is an add. We see flows, not balances.',
+      "CMC's meme-coin list returns HTTP 403 on our plan, so the meme context tag is missing. It never changes a class; it shows as a note in each scan's errors.",
       'No LLM is in the decision path. The app never places trades and never signs transactions.',
     ],
   };
@@ -144,4 +146,48 @@ export function liveView(app: App) {
     alerts: app.live.alerts.slice(0, 50),
     events: app.live.events.slice(0, 100),
   };
+}
+
+const BOOTED_AT = new Date().toISOString();
+
+/** Which build is live. Render sets RENDER_GIT_COMMIT; local runs have none. */
+export function versionView() {
+  const commit = process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? null;
+  return { commit, short: commit ? commit.slice(0, 7) : null, bootedAt: BOOTED_AT };
+}
+
+interface FindingsFile {
+  at: string;
+  mode: string;
+  tried: number;
+  finding1: string;
+  finding2: string;
+  classes: { cls: string; samples: number; tokens: number; maxDrawdown: number | null }[];
+}
+
+let findingsCache: ReturnType<typeof readFindings> | undefined;
+
+function readFindings() {
+  try {
+    // src/views.ts and dist/views.js both sit one level under the project root.
+    const file = JSON.parse(readFileSync(new URL('../docs/findings.json', import.meta.url), 'utf8')) as FindingsFile;
+    return {
+      source: 'docs/findings.json, written by scripts/replay.ts',
+      at: file.at,
+      mode: file.mode,
+      tried: file.tried,
+      status: file.finding1.startsWith('Inconclusive') ? ('INCONCLUSIVE' as const) : ('SEE_FINDING' as const),
+      finding1: file.finding1,
+      finding2: file.finding2,
+      classes: file.classes.map(({ cls, samples, tokens, maxDrawdown }) => ({ cls, samples, tokens, maxDrawdown })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The saved replay result for the cooled-runner thesis, unchanged from the file. */
+export function findingsView() {
+  findingsCache ??= readFindings();
+  return findingsCache;
 }

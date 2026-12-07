@@ -114,6 +114,13 @@ describe('routes', () => {
     expect(body.label).toContain('not live');
   });
 
+  it('serves the live version and the saved thesis result', async () => {
+    expect(await json(api().request('/api/version'))).toHaveProperty('bootedAt');
+    const findings = await json(api().request('/api/findings'));
+    expect(findings).toMatchObject({ status: 'INCONCLUSIVE', tried: 60 });
+    expect(findings.classes.map((row: { cls: string }) => row.cls)).toContain('COOLED_LIKE');
+  });
+
   it('serves the radar with receipts', async () => {
     const res = await api().request('/api/radar?limit=5');
     const body = await json(res);

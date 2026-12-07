@@ -58,6 +58,7 @@ export function summarizeFlow(events: readonly LpEvent[], ctx: FlowContext): LpF
     makers: 0,
     largestRemoveUsd: 0,
     largestRemovePct: null,
+    netOutflowPct: null,
     coverageHours: 24,
     complete: true,
     sharedPools: ctx.sharedPools,
@@ -84,6 +85,7 @@ export function summarizeFlow(events: readonly LpEvent[], ctx: FlowContext): LpF
   }
   if (ctx.groupLiquidityUsd && ctx.groupLiquidityUsd > 0) {
     flow.largestRemovePct = (flow.largestRemoveUsd / ctx.groupLiquidityUsd) * 100;
+    flow.netOutflowPct = (-flow.netUsd / ctx.groupLiquidityUsd) * 100;
   }
   return flow;
 }

@@ -15,7 +15,9 @@ import { callSyraLp, previewParams } from '../syra/lpPreview.js';
 import {
   evidenceView,
   liveView,
+  findingsView,
   methodView,
+  versionView,
   modeInfo,
   poolView,
   radarView,
@@ -96,7 +98,12 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
 
   api.get('/api/health', (c) =>
     c.json(
-      { ok: true, ...modeInfo(app), scanReady: app.radar.latest('solana', 'meteora-dlmm') !== null },
+      {
+        ok: true,
+        ...modeInfo(app),
+        version: versionView().short,
+        scanReady: app.radar.latest('solana', 'meteora-dlmm') !== null,
+      },
       options.warming?.() ? 503 : 200,
     ),
   );
@@ -141,6 +148,11 @@ export function createRoutes(app: App, options: RouteOptions = {}): Hono {
 
   api.get('/api/live', (c) => versioned(c, 'live', app.live.version, () => withReceipts(app, liveView(app))));
   api.get('/api/method', (c) => c.json(methodView()));
+  api.get('/api/version', (c) => c.json(versionView()));
+  api.get('/api/findings', (c) => {
+    const findings = findingsView();
+    return findings ? c.json(findings) : c.json({ error: 'No saved findings' }, 404);
+  });
   api.get('/api/evidence', (c) =>
     versioned(c, 'evidence', [app.cmc.receipts.version, app.cmc.budget.usage(), app.live.version], () =>
       evidenceView(app),

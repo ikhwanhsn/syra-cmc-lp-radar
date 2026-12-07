@@ -94,14 +94,14 @@ Every API response carries `receipts[]`: endpoint, params, status, credits, time
 
 First match wins. All thresholds are in [src/core/rules.ts](src/core/rules.ts) and at `/api/method`.
 
-| Class         | Rule                                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DATA_SUSPECT  | Zero liquidity with volume, or turnover above 200x                                                                                                             |
-| RISK_BLOCK    | Security level not safe-like, a high-risk hit, or one remove above 30% of liquidity in 24h                                                                     |
-| FRENZY        | Under 24h old, turnover above 20x, up more than 100% in 24h, or tagged new/trending under 48h old                                                              |
-| TOO_THIN      | Turnover below 1x and hourly volatility below 2%                                                                                                               |
-| COOLED_RUNNER | Age 48h to 21 days, turnover 1.5x to 8x, hourly volatility at most 15%, 35% to 70% below the 14-day high, and either 3+ repeat LPs or LP net flow not negative |
-| WATCH         | Everything else, including missing inputs                                                                                                                      |
+| Class         | Rule                                                                                                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DATA_SUSPECT  | Zero liquidity with volume, or turnover above 200x                                                                                                                                                               |
+| RISK_BLOCK    | Security level not safe-like, a high-risk hit, or one remove above 30% of liquidity in 24h                                                                                                                       |
+| FRENZY        | Under 24h old, turnover above 20x, up more than 100% in 24h, or tagged new/trending under 48h old                                                                                                                |
+| TOO_THIN      | Turnover below 1x and hourly volatility below 2%                                                                                                                                                                 |
+| COOLED_RUNNER | Age 48h to 21 days, turnover 1.5x to 8x, hourly volatility at most 15%, 35% to 70% below the 14-day high, and either 3+ repeat LPs or LP net flow not negative, with 24h LP net outflow at most 25% of liquidity |
+| WATCH         | Everything else, including missing inputs                                                                                                                                                                        |
 
 Source: Syra research on 8,441 Meteora DLMM positions of 50 wallets (30 Nov 2026). It covers 12 tokens and is survivor-biased. These are heuristics, not proven edges. Repeat LPs are wallets that added to three or more tokens in 72 hours; that shows activity, not skill.
 
@@ -146,7 +146,15 @@ What got in the way: no pool address on LP events, ignored filters on spot pairs
 
 ## MCP
 
-Seven read-only tools: `lp_radar_scan`, `lp_pool_report`, `lp_repeat_lps`, `lp_market_regime`, `lp_plan`, `lp_watch`, `lp_receipts`. Over HTTP at `/mcp`, or over stdio:
+Seven read-only tools: `lp_radar_scan`, `lp_pool_report`, `lp_repeat_lps`, `lp_market_regime`, `lp_plan`, `lp_watch`, `lp_receipts`. A real session against the live server is saved in [docs/evidence/mcp-session-2026-12-07.md](docs/evidence/mcp-session-2026-12-07.md).
+
+Over HTTP, no key needed:
+
+```bash
+claude mcp add --transport http tidewatch https://radar.syraa.fun/mcp
+```
+
+Or over stdio:
 
 ```bash
 claude mcp add tidewatch -- pnpm --dir /path/to/syra-cmc-lp-radar -s mcp
