@@ -11,6 +11,9 @@ const def = (
 ): EndpointDef => ({ id, method, path, plan, keyless: plan === 'Basic + keyless', purpose });
 
 /** Every CMC REST endpoint this project calls. Parameter names differ per endpoint. */
+/** Endpoints that only add a context tag. A plan refusal there is a known limit, not a fault. */
+export const CONTEXT_ONLY = new Set(['meme']);
+
 export const ENDPOINTS = {
   platforms: def('platforms', 'GET', '/v1/dex/platform/list', 'Basic + keyless', 'Platform ids (evidence run only)'),
   spotPairs: def('spotPairs', 'GET', '/v4/dex/spot-pairs/latest', 'Basic + keyless', 'Pool universe'),
@@ -36,7 +39,7 @@ export const ENDPOINTS = {
   holderTrend: def('holderTrend', 'GET', '/v1/dex/holders/trend/list', 'Startup', 'Holder trend'),
   trending: def('trending', 'POST', '/v1/dex/tokens/trending/list', 'Startup', 'Frenzy tag'),
   newTokens: def('newTokens', 'POST', '/v1/dex/new/list', 'Startup', 'Too-new tag'),
-  meme: def('meme', 'POST', '/v1/dex/meme/list', 'Startup', 'Meme context tag'),
+  meme: def('meme', 'POST', '/v1/dex/meme/list', 'Startup', 'Meme context tag (never changes a class)'),
   gainers: def('gainers', 'POST', '/v1/dex/gainer-loser/list', 'Startup', 'Gainer context tag'),
   batchPrice: def('batchPrice', 'POST', '/v1/dex/token/price/batch', 'Startup', 'Batch prices (evidence run only)'),
   fearGreed: def('fearGreed', 'GET', '/v3/fear-and-greed/latest', 'Basic + keyless', 'Market regime'),

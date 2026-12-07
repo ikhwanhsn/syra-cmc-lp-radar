@@ -1,5 +1,5 @@
 import type { CmcClient } from '../cmc/client.js';
-import { getKeyInfo } from '../cmc/endpoints.js';
+import { CONTEXT_ONLY, getKeyInfo } from '../cmc/endpoints.js';
 import { mapLimit } from '../cmc/limiter.js';
 import type { Receipt } from '../cmc/receipts.js';
 import type { Candle } from '../cmc/schemas.js';
@@ -25,6 +25,8 @@ export interface Scan {
   events: LpEvent[];
   receiptIds: string[];
   errors: string[];
+  /** Known plan limits on context-only lists (for example meme: HTTP 403). They never change a class. */
+  notes: string[];
   credits: { calls: number; reported: number };
 }
 
@@ -194,7 +196,17 @@ export class Radar {
         repeatLps,
         events: events.sort((a, b) => b.ts - a.ts).slice(0, 1000),
         receiptIds: [...universe.receiptIds, ...tags.receiptIds],
-        errors: [...universe.errors, ...tags.errors.map((error) => `${error.step}: ${error.message}`)],
+        errors: [
+          ...universe.errors,
+          ...tags.errors
+            .filter((error) => !CONTEXT_ONLY.has(error.step))
+            .map((error) => `${error.step}: ${error.message}`),
+        ],
+        notes: tags.errors
+          .filter((error) => CONTEXT_ONLY.has(error.step))
+          .map(
+            (error) => `${error.step}: ${error.message} (known plan limit; context tag only, never changes a class)`,
+          ),
         credits: {
           calls: after.restCalls + after.keylessCalls - before.restCalls - before.keylessCalls,
           reported: after.rest + after.keylessReported - before.rest - before.keylessReported,

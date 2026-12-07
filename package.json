@@ -19,6 +19,7 @@
     "cli": "tsx --env-file-if-exists=.env src/cli.ts",
     "evidence": "tsx --env-file-if-exists=.env scripts/capture-evidence.ts",
     "replay": "tsx --env-file-if-exists=.env scripts/replay.ts",
+    "snapshot": "tsx scripts/snapshot.ts",
     "seed:demo": "tsx scripts/demo-seed.ts",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

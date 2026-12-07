@@ -6,7 +6,15 @@
 
 Read the tide before you LP. Tidewatch screens Meteora DLMM pools with the CoinMarketCap API: it keeps frenzies, risky tokens and LP exits out of the way, ranks pools that ran, cooled off and still trade, and shows the CMC call behind every number. It was called LP Radar during the first days of the hackathon; the repo keeps that name.
 
-**Measured result:** Inconclusive: a 14-day replay of 60 tokens is too small to compare the classes (median next-24h drawdown: frenzy-like 29.5%, 10 samples, 9 tokens; cooled-like 16.3%, 16 samples, 3 tokens; we require 10 samples and 5 tokens each). Next-24h volume was 1.03x the prior day after frenzy-like moments and 0.86x after cooled-like ones (medians, same small samples). ([method and caveats](docs/findings.md))
+## What it found (7 Dec 2026, 11:01 UTC)
+
+From one live scan, saved with every receipt in [docs/evidence/snapshot-2026-12-07T11-01-06Z](docs/evidence/snapshot-2026-12-07T11-01-06Z/SUMMARY.md):
+
+- CoinMarketCap listed **200** Meteora DLMM pools. Tidewatch kept **38** out of the ranking before anyone deposits: 21 with data that cannot be right (zero liquidity with volume, or turnover above 200x), 15 that failed the safety gate, 2 in a frenzy.
+- **40** were checked in depth. 17 of them were kept out, 23 are WATCH and **none** passed every cooled-runner rule. CLAUDIA/wSOL, the only cooled runner earlier that day, now fails two rules: it is 31% below its 14-day high (the rule wants 35% to 70%), and LPs pulled a net $165,255 in 24h, 54.5% of the liquidity of its 4 sibling pools. It has 12 repeat LPs, which used to be enough; the new outflow guard no longer lets them excuse that.
+- The safety gate is strict on purpose. Its largest catch was cbBTC/USDC ($1.48M liquidity), flagged by CMC's security data for a freeze authority. That is how cbBTC works, so read RISK_BLOCK as "check this yourself", not "scam".
+
+**Tested, not proven yet:** Inconclusive: a 14-day replay of 60 tokens is too small to compare the classes (median next-24h drawdown: frenzy-like 29.5%, 10 samples, 9 tokens; cooled-like 16.3%, 16 samples, 3 tokens; we require 10 samples and 5 tokens each). Next-24h volume was 1.03x the prior day after frenzy-like moments and 0.86x after cooled-like ones (medians, same small samples). ([method and caveats](docs/findings.md))
 
 Created by [Syra](https://syraa.fun), Machine Money for Agents. Tidewatch is a Syra product.
 
@@ -36,6 +44,14 @@ With a key, copy `.env.example` to `.env` and set `CMC_PRO_API_KEY`. A Startup k
 ## What is new for this hackathon
 
 Everything in this repo was built from 3 to 9 December 2026 for CMC API Hackathon Round 2, track Markets and Trading Tools.
+
+Build record. Commits are few and large because each is one working session, tested before it was pushed:
+
+| Date (UTC+7) | What landed                                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 Dec        | First working version: CMC client with receipts, rules, scoring, WebSocket live layer, MCP, recorded demo, offline tests. Render deploy on radar.syraa.fun, Syra look, speed pass (ETag/304, per-minute limiter)    |
+| 5 Dec        | Judge tour, kept-out summary, roadmap. Rebrand to Tidewatch with its own logo and a landing page                                                                                                                    |
+| 7 Dec        | 24h LP outflow guard, dated headline, honest thesis status, `/api/version`, `/api/findings`, a saved MCP session. Fallback for the hackathon key going back to Basic after close. Scan snapshot and keep-alive ping |
 
 Disclosure: [Syra](https://syraa.fun) ("Machine Money for Agents", API at https://api.syraa.fun) is a pre-existing project by the same author. It already had one private route (`/arbitrage`) that uses a CoinMarketCap-style top-assets list. This repo does not reuse it. The rule thresholds come from earlier Syra research, named in `src/core/rules.ts`.
 
@@ -85,6 +101,8 @@ Disclosure: [Syra](https://syraa.fun) ("Machine Money for Agents", API at https:
 - [Startup key run](docs/evidence/2026-12-03T04-33-03Z/SUMMARY.md): 383 saved calls, 2026-12-03. The demo uses this one.
 - [Keyless run](docs/evidence/2026-12-03T03-44-36Z/SUMMARY.md): 149 saved calls, same day.
 - [One raw response](docs/evidence/2026-12-03T04-33-03Z/calls/003-v4-dex-spot-pairs-latest.json) (the pool universe).
+- [Live scan snapshot](docs/evidence/snapshot-2026-12-07T11-01-06Z/SUMMARY.md): one full scan from radar.syraa.fun with 328 receipts, 2026-12-07.
+- [MCP session](docs/evidence/mcp-session-2026-12-07.md): initialize, tools/list, a scan and the market regime against the live server.
 - [WebSocket transcript](docs/evidence/2026-12-03T04-33-03Z/ws-transcript.jsonl): the first 200 frames (39 subscription acks, 156 data frames, 5 pongs).
 - Client code: [src/cmc/client.ts](src/cmc/client.ts).
 
@@ -191,7 +209,7 @@ All are off by default.
 pnpm lint && pnpm typecheck && pnpm coverage && pnpm check:secrets
 ```
 
-295 tests run offline; real network calls are blocked. Line coverage is enforced at 85% or more on `src/core` and `src/cmc`. To block secrets before each commit:
+305 tests run offline; real network calls are blocked. Line coverage is enforced at 85% or more on `src/core` and `src/cmc`. To block secrets before each commit:
 
 ```bash
 git config core.hooksPath scripts/hooks

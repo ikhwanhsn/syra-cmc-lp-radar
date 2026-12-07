@@ -1,0 +1,17 @@
+# Render's free plan sleeps after 15 minutes without traffic. Judging runs 10 to 25 Dec 2026, so ping the
+# public health check often enough that a judge never lands on a cold start. GitHub may delay scheduled runs.
+name: Keep alive
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the live site
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 https://radar.syraa.fun/api/health || true)
+          echo "GET /api/health -> $code"

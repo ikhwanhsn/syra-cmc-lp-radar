@@ -94,8 +94,9 @@ describe('recorded scan', () => {
     expect(scan.repeatLps.every((lp) => lp.tokenCount >= RULES.repeatLp.minTokens)).toBe(true);
   });
 
-  it('names an endpoint that failed during the recording', () => {
-    expect(scan.errors.join()).toMatch(/meme: HTTP 403/);
+  it('files the meme 403 as a known plan limit, not an error', () => {
+    expect(scan.errors.join()).not.toMatch(/meme/);
+    expect(scan.notes.join()).toMatch(/meme: HTTP 403 \(known plan limit/);
   });
 
   it('reads the regime from the recorded market calls', async () => {
@@ -452,6 +453,17 @@ describe('after the hackathon key goes back to Basic', () => {
     await live.poll();
     expect(cmc.receipts.latest(5).map((receipt) => receipt.params.address)).toContain('t1');
     live.stop();
+  });
+
+  it('reports the meme 403 as a plan limit, not a blocked endpoint', () => {
+    const app = createApp(loadConfig({ CMC_MODE: 'keyless' }));
+    app.cmc['planBlocked'].set('meme', { until: Date.now() + 60_000, message: 'HTTP 403' });
+    app.cmc['planBlocked'].set('trending', { until: Date.now() + 60_000, message: 'HTTP 403' });
+    const info = modeInfo(app);
+    expect(info.blocked).toEqual([{ endpoint: 'trending', reason: 'HTTP 403' }]);
+    expect(info.planLimits).toEqual([
+      { endpoint: 'meme', reason: 'HTTP 403', note: 'Context tag only. It never changes a class.' },
+    ]);
   });
 
   it('labels the API and the banner data honestly', () => {

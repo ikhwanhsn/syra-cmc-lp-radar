@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { App } from './app.js';
-import { ENDPOINTS, WS_CHANNELS } from './cmc/endpoints.js';
+import { CONTEXT_ONLY, ENDPOINTS, WS_CHANNELS } from './cmc/endpoints.js';
 import type { Receipt } from './cmc/receipts.js';
 import { shortAddress } from './core/metric.js';
 import { buildPlan, exitPlan } from './core/plan.js';
@@ -24,7 +24,11 @@ export function modeInfo(app: App) {
     asOf: new Date(app.cmc.clock()).toISOString(),
     degraded: app.cmc.degraded,
     retired: app.cmc.retired,
-    blocked: app.cmc.blockedEndpoints(),
+    blocked: app.cmc.blockedEndpoints().filter((item) => !CONTEXT_ONLY.has(item.endpoint)),
+    planLimits: app.cmc
+      .blockedEndpoints()
+      .filter((item) => CONTEXT_ONLY.has(item.endpoint))
+      .map((item) => ({ ...item, note: 'Context tag only. It never changes a class.' })),
     label: recorded
       ? 'RECORDED session. Real CMC responses from a past run, not live data.'
       : app.cmc.keyed
@@ -54,6 +58,7 @@ export function radarView(app: App, scan: Scan | null, limit: number) {
     notEnriched: scan.notEnriched,
     scanCredits: scan.credits,
     errors: scan.errors,
+    notes: scan.notes,
     rows: scan.rows.slice(0, limit),
     receiptIds: scan.receiptIds,
   };
@@ -124,7 +129,7 @@ export function methodView() {
       'DLMM pool candles came back empty, keyless and with a Startup key, so volatility and drawdown fall back to token candles.',
       'Keyless and Basic keys reject time windows, so LP history covers the latest pages only. Coverage hours are shown.',
       'A repeat LP counts as present when their latest seen event is an add. We see flows, not balances.',
-      "CMC's meme-coin list returns HTTP 403 on our plan, so the meme context tag is missing. It never changes a class; it shows as a note in each scan's errors.",
+      "CMC's meme-coin list returns HTTP 403 on our plan, so the meme context tag is missing. It never changes a class; it shows under each scan's notes, not its errors.",
       'No LLM is in the decision path. The app never places trades and never signs transactions.',
     ],
   };

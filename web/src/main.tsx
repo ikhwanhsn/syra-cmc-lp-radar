@@ -85,8 +85,8 @@ function Banner({ usage }: { usage: UsageData | null }) {
       </p>
     );
   }
-  // The meme list only adds a context tag, so its 403 is a note, not a fault.
-  const blocked = usage.blocked.filter((item) => item.endpoint !== 'meme');
+  // Context-only lists (meme) come back as planLimits on the server, so these are real refusals.
+  const blocked = usage.blocked;
   if (blocked.length) {
     return (
       <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-soft">
