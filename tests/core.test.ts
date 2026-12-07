@@ -645,6 +645,15 @@ describe('config', () => {
   });
   it('rejects bad numbers', () => {
     expect(() => loadConfig({ CMC_DAILY_CREDIT_CAP: 'lots' })).toThrow();
+    const until = { CMC_PRO_API_KEY: 'k', CMC_KEY_UNTIL: '2026-12-10T00:00:00Z' };
+    expect(loadConfig(until, Date.parse('2026-12-09T23:00:00Z'))).toMatchObject({ mode: 'keyed', keyRetired: null });
+    expect(loadConfig(until, Date.parse('2026-12-10T00:00:00Z'))).toMatchObject({
+      mode: 'keyless',
+      apiKey: undefined,
+      keylessShortlist: 10,
+    });
+    expect(loadConfig(until, Date.parse('2026-12-11T00:00:00Z')).keyRetired).toContain('has passed');
+    expect(() => loadConfig({ CMC_KEY_UNTIL: 'soon' })).toThrow();
     expect(loadConfig({ CMC_DAILY_CREDIT_CAP: '' }).dailyCreditCap).toBe(15_000);
   });
   it('knows its chains', () => {

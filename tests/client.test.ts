@@ -254,6 +254,42 @@ describe('failures', () => {
     expect(cmc.keyed).toBe(true);
   });
 
+  it('puts the key aside when a Startup endpoint that worked starts returning plan errors', async () => {
+    let downgraded = false;
+    const { cmc, transport } = client(
+      (request) =>
+        downgraded && request.path.includes('trending')
+          ? { status: 403, text: fail('1006', 'Your API Key subscription plan does not support this endpoint.') }
+          : { text: ok({ leaderboardList: [] }) },
+      { apiKey: KEY },
+    );
+    const reasons: string[] = [];
+    cmc.onRetire = (reason) => reasons.push(reason);
+    await getTrending(cmc, chain);
+    downgraded = true;
+    cmc['cache'].clear();
+    expect(await caught(getTrending(cmc, chain))).toMatchObject({ kind: 'plan' });
+    expect(cmc.keyed).toBe(false);
+    expect(cmc.retired?.reason).toContain('lost Startup access');
+    expect(reasons).toHaveLength(1);
+    expect(cmc.available(ENDPOINTS.trending)).toEqual({ ok: false, reason: 'needs Startup key' });
+    // Keyless endpoints keep working, without the key and without billed credits.
+    await getHolders(cmc, chain, 'token');
+    expect(transport.calls.at(-1)?.key).toBeUndefined();
+    expect(cmc.budget.usage().rest).toBe(1);
+  });
+
+  it('does not retire the key for an endpoint that never worked', async () => {
+    const { cmc } = client(() => ({ status: 403, text: fail('1006', 'plan') }), { apiKey: KEY });
+    await caught(getTrending(cmc, chain));
+    expect(cmc.keyed).toBe(true);
+    expect(cmc.retired).toBeNull();
+    cmc.retireKey('manual');
+    expect(cmc.retired?.reason).toBe('manual');
+    cmc.retireKey('again');
+    expect(cmc.retired?.reason).toBe('manual');
+  });
+
   it('parses both status styles', () => {
     expect(parseStatus({ status: { error_code: 0, credit_count: 4, elapsed: 2 } })?.error_code).toBe('0');
     expect(parseStatus({ status: { error_code: '1013' } })?.credit_count).toBe(0);

@@ -136,10 +136,26 @@ export class LiveLayer {
   private fallBack(message: string): void {
     if (this.mode !== 'websocket') return;
     this.lastError = message;
+    this.stopStreams();
+    // 1006 means the key no longer has Startup. Put it aside so REST stops spending its Basic credits too.
+    if (message.startsWith('1006')) {
+      this.radar.cmc.retireKey(`the CMC WebSocket answered "${message}", so the key lost Startup access`);
+    }
+    if (this.mode === 'websocket') this.startPolling('polling (Basic)');
+  }
+
+  /** The client put the key aside: stop streaming and poll the keyless API. */
+  retire(reason: string): void {
+    if (this.mode === 'recorded' || this.mode === 'polling (keyless)') return;
+    this.lastError = reason;
+    this.stopStreams();
+    this.startPolling('polling (keyless)');
+  }
+
+  private stopStreams(): void {
     for (const stream of this.streams) stream.stop();
     this.streams = [];
     this.subs.clear();
-    this.startPolling('polling (Basic)');
   }
 
   private startPolling(mode: LiveMode): void {
@@ -152,7 +168,20 @@ export class LiveLayer {
   }
 
   async poll(): Promise<void> {
-    const entries = this.watchlist.list().filter((entry) => entry.chain === 'solana');
+    // Watchlist first, then the top pools of the last scan, so the page has events with an empty watchlist.
+    const watched = this.watchlist.list().filter((entry) => entry.chain === 'solana');
+    const seen = new Set(watched.map((entry) => entry.token));
+    const fromScan = this.pools
+      .filter((pool) => !seen.has(pool.token) && seen.add(pool.token))
+      .map((pool) => ({
+        pool: pool.pool,
+        chain: 'solana',
+        token: pool.token,
+        quote: pool.quote,
+        symbol: pool.symbol,
+        addedAt: '',
+      }));
+    const entries = [...watched, ...fromScan];
     if (this.polling || entries.length === 0) return;
     this.polling = true;
     try {
@@ -326,8 +355,8 @@ export class LiveLayer {
   status(): LiveStatus {
     const notes: Record<LiveMode, string> = {
       websocket: 'Streaming from the CMC WebSocket.',
-      'polling (Basic)': `Polling liquidity-change/list every 60 s for up to ${POLL_TOKENS} watchlist tokens. The WebSocket needs Startup.`,
-      'polling (keyless)': `Polling liquidity-change/list every 60 s for up to ${POLL_TOKENS} watchlist tokens. The WebSocket needs a Startup key.`,
+      'polling (Basic)': `Polling liquidity-change/list every 60 s for up to ${POLL_TOKENS} tokens (watchlist first, then the top scan pools). The WebSocket needs Startup.`,
+      'polling (keyless)': `Polling CMC's keyless liquidity-change/list every 60 s for up to ${POLL_TOKENS} tokens (watchlist first, then the top scan pools). The WebSocket needs a Startup key.`,
       recorded:
         'Recorded CMC liquidity events, REST and any WebSocket transcript, replayed through the alert rules. Not live.',
       off: 'The live layer is not running.',

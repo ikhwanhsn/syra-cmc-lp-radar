@@ -210,7 +210,12 @@ export class Radar {
   }
 
   private pickShortlist(pools: UniversePool[]): UniversePool[] {
-    return pickShortlist(pools, this.config.shortlist);
+    // Without a key CMC allows about one call per 2 s, so fewer pools get the in-depth checks.
+    const size =
+      this.cmc.keyed || this.cmc.recorded
+        ? this.config.shortlist
+        : Math.min(this.config.shortlist, this.config.keylessShortlist);
+    return pickShortlist(pools, size);
   }
 
   private async tokenData(chainId: string, dex: string, token: string): Promise<TokenData> {

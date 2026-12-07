@@ -89,6 +89,12 @@ export interface Config {
   shortlist: number;
   liquidityMin: number;
   volumeMin: number;
+  /** In-depth checks per scan once the key is gone (keyless is limited to about one call per 2 s). */
+  keylessShortlist: number;
+  /** Optional time (CMC_KEY_UNTIL, ISO) after which the key is put aside, for a key that expires. */
+  keyUntil: number | null;
+  /** Why the key was put aside at boot, if it was. */
+  keyRetired: string | null;
   scanMinutes: number;
   port: number;
   publicBaseUrl: string | undefined;
@@ -118,10 +124,22 @@ function text(value: string | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const apiKey = text(env.CMC_PRO_API_KEY);
+export function loadConfig(env: NodeJS.ProcessEnv = process.env, now = Date.now()): Config {
+  const keyUntil = text(env.CMC_KEY_UNTIL) ? Date.parse(env.CMC_KEY_UNTIL as string) : null;
+  if (keyUntil !== null && Number.isNaN(keyUntil)) {
+    throw new Error(`Expected an ISO time in CMC_KEY_UNTIL, got "${env.CMC_KEY_UNTIL}"`);
+  }
+  const configured = text(env.CMC_PRO_API_KEY);
+  const keyRetired =
+    configured && keyUntil !== null && now >= keyUntil
+      ? `CMC_KEY_UNTIL (${new Date(keyUntil).toISOString()}) has passed, so the key is not used`
+      : null;
+  const apiKey = keyRetired ? undefined : configured;
   const mode: Mode = env.CMC_MODE === 'recorded' ? 'recorded' : apiKey ? 'keyed' : 'keyless';
   return {
+    keylessShortlist: number(env.RADAR_KEYLESS_SHORTLIST, 10),
+    keyUntil,
+    keyRetired: mode === 'recorded' ? null : keyRetired,
     mode,
     // Recorded mode never needs the key, so it does not hold it.
     apiKey: mode === 'keyed' ? apiKey : undefined,

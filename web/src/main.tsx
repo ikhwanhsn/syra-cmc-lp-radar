@@ -70,6 +70,14 @@ function Banner({ usage }: { usage: UsageData | null }) {
       </p>
     );
   }
+  if (usage.retired) {
+    return (
+      <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-warn">
+        The hackathon CMC key went back to Basic, so Tidewatch now reads CMC's keyless API. Same pools, rules and
+        receipts; no WebSocket, no new or trending lists, and fewer pools checked in depth.
+      </p>
+    );
+  }
   if (usage.degraded) {
     return (
       <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-bad">

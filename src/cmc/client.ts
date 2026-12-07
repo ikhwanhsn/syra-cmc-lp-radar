@@ -96,6 +96,10 @@ export class CmcClient {
   readonly budget: Budget;
   /** Set when a key was configured but stopped working. */
   degraded: { reason: string; at: string } | null = null;
+  /** Set when the key lost Startup access (the hackathon key reverts to Basic at close), so it was put aside on purpose. */
+  retired: { reason: string; at: string } | null = null;
+  /** Called once when the key is retired, so the live layer can switch to polling. */
+  onRetire: ((reason: string) => void) | undefined;
 
   private apiKey: string | undefined;
   private readonly recordedKeyed: boolean;
@@ -107,6 +111,8 @@ export class CmcClient {
   private readonly cache = new Map<string, CacheEntry>();
   private readonly inflight = new Map<string, Promise<CmcResult<unknown>>>();
   private readonly planBlocked = new Map<string, { until: number; message: string }>();
+  /** Startup endpoints that answered with this key. A plan error from one of them later means a downgrade. */
+  private readonly startupWorked = new Set<string>();
   onRaw: ((capture: RawCapture) => void) | undefined;
 
   constructor(options: ClientOptions) {
@@ -154,6 +160,20 @@ export class CmcClient {
     if (block && block.until > this.now()) return { ok: false, reason: block.message };
     if (!this.keyed && !def.keyless) return { ok: false, reason: 'needs Startup key' };
     return { ok: true };
+  }
+
+  /**
+   * Stops using the key on purpose: REST moves to CMC's keyless root, which bills no credits, so a key
+   * that fell back to Basic does not burn its small monthly quota. Startup-only features turn off.
+   */
+  retireKey(reason: string): void {
+    if (!this.apiKey || this.recorded) return;
+    this.apiKey = undefined;
+    this.retired = { reason, at: new Date(this.now()).toISOString() };
+    this.planBlocked.clear();
+    this.cache.clear();
+    this.limiter.configure(1, 2_200);
+    this.onRetire?.(reason);
   }
 
   blockedEndpoints(): { endpoint: string; reason: string }[] {
@@ -240,6 +260,7 @@ export class CmcClient {
           );
         }
         if (options.ttlSec) this.store(key, options.ttlSec, parsed.data, receipt);
+        if (this.apiKey && !def.keyless) this.startupWorked.add(def.id);
         return { data: parsed.data, receipt };
       }
 
@@ -265,6 +286,10 @@ export class CmcClient {
       }
       // 1013 on the keyless root depends on the params (time windows), so only block Startup endpoints.
       if (kind === 'plan' && !def.keyless && !this.recorded) {
+        if (this.apiKey && this.startupWorked.has(def.id)) {
+          this.retireKey(`${def.path} worked earlier and now returns "${message}", so the key lost Startup access`);
+          throw new CmcError(kind, def.path, message, receipt);
+        }
         this.planBlocked.set(def.id, { until: this.now() + PLAN_BLOCK_MS, message });
       }
       throw new CmcError(kind, def.path, message, receipt);

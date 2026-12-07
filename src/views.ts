@@ -23,12 +23,15 @@ export function modeInfo(app: App) {
     mode: recorded ? 'recorded' : app.cmc.keyed ? 'keyed' : 'keyless',
     asOf: new Date(app.cmc.clock()).toISOString(),
     degraded: app.cmc.degraded,
+    retired: app.cmc.retired,
     blocked: app.cmc.blockedEndpoints(),
     label: recorded
       ? 'RECORDED session. Real CMC responses from a past run, not live data.'
       : app.cmc.keyed
         ? 'LIVE with a CMC key.'
-        : 'LIVE keyless. Startup features are off.',
+        : app.cmc.retired
+          ? 'LIVE on the CMC keyless API. The hackathon key went back to Basic, so the WebSocket and Startup-only lists are off and fewer pools are checked in depth.'
+          : 'LIVE keyless. Startup features are off.',
   };
 }
 

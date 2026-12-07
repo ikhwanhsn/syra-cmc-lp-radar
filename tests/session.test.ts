@@ -438,6 +438,31 @@ describe('live layer', () => {
   });
 });
 
+describe('after the hackathon key goes back to Basic', () => {
+  it('stops streaming, polls the top scan pools keyless and says why', async () => {
+    const transport: Transport = { kind: 'live', send: async () => ({ status: 200, text: ok({ lcs: [] }) }) };
+    const config = loadConfig({ CMC_PRO_API_KEY: 'k' });
+    const cmc = new CmcClient({ transport, apiKey: 'k', budget: new Budget(null, 10, 10) });
+    const live = new LiveLayer(new Radar(cmc, config), config, new Hub(), new Watchlist(null));
+    cmc.onRetire = (reason) => live.retire(reason);
+    live['mode'] = 'websocket';
+    live['pools'] = [{ pool: 'p1', token: 't1', quote: 'q', symbol: 'T1', liquidityUsd: 1 }];
+    cmc.retireKey('test downgrade');
+    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', lastError: 'test downgrade' });
+    await live.poll();
+    expect(cmc.receipts.latest(5).map((receipt) => receipt.params.address)).toContain('t1');
+    live.stop();
+  });
+
+  it('labels the API and the banner data honestly', () => {
+    const app = createApp(
+      loadConfig({ CMC_PRO_API_KEY: 'k', CMC_KEY_UNTIL: '2026-12-10T00:00:00Z' }, Date.parse('2026-12-11T00:00:00Z')),
+    );
+    expect(modeInfo(app)).toMatchObject({ mode: 'keyless', retired: { reason: expect.stringContaining('passed') } });
+    expect(modeInfo(app).label).toContain('went back to Basic');
+  });
+});
+
 describe('a failing upstream', () => {
   it('reports the scan failure and can run again', async () => {
     const transport: Transport = { kind: 'live', send: async () => ({ status: 400, text: fail('400', 'bad') }) };

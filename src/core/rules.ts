@@ -113,7 +113,11 @@ export function classify(pool: UniversePool, e: Enrichment | null): Verdict {
     check(
       `not on the new or trending list while under ${RULES.frenzy.taggedMaxAgeHours}h old`,
       heat.length === 0 ? true : age === null ? null : age >= RULES.frenzy.taggedMaxAgeHours,
-      heat.length ? `tagged ${heat.join(', ')}` : 'not tagged',
+      heat.length
+        ? `tagged ${heat.join(', ')}`
+        : e?.tagReceiptIds.length
+          ? 'not tagged'
+          : 'new and trending lists not available on this key; age and 24h change are still checked',
       e?.tagReceiptIds ?? [],
     ),
   ];
