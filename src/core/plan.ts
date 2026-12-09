@@ -118,7 +118,8 @@ export function exitPlan(row: RadarRow): string {
     default: {
       const flow = row.enrichment?.flow;
       if (flow && flow.netOutflowPct !== null && flow.netOutflowPct > RULES.cooled.maxNetOutflowPct) {
-        return `LPs pulled a net ${usd(-flow.netUsd)} in 24h (${flow.netOutflowPct.toFixed(0)}% of liquidity). Watch depth closely and be ready to leave.`;
+        const window = flow.complete ? '24h' : `the ${flow.coverageHours.toFixed(1)}h of history CMC returned`;
+        return `LPs pulled a net ${usd(-flow.netUsd)} in ${window} (${flow.netOutflowPct.toFixed(0)}% of liquidity). Watch depth closely and be ready to leave.`;
       }
       return 'No exit signal right now. Leave if price breaks your band bottom or an LP_EXODUS alert fires.';
     }

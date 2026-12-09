@@ -350,6 +350,15 @@ describe('live layer', () => {
     expect(own.live.events).toHaveLength(1);
   });
 
+  it('keeps dust out of the feed but still counts it', () => {
+    const own = recorded();
+    const before = own.live.events.length;
+    own.live.ingest(makeEvent({ id: 'dust', usd: 0.4 }), 'POLLING');
+    own.live.ingest(makeEvent({ id: 'real', usd: 250 }), 'POLLING');
+    expect(own.live.events.length - before).toBe(1);
+    expect(own.live.events[0]?.id).toBe('real');
+  });
+
   it('normalises the documented WebSocket liquidity keys', () => {
     const frame = {
       channel: 'onchain@liquidity_event',

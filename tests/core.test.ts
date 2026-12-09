@@ -544,6 +544,8 @@ describe('plan', () => {
     const r = row({ verdict: { classification: 'WATCH', reasons: [], missing: [], checks: [] } });
     r.enrichment = makeEnrichment({ flow: makeFlow({ netUsd: -158_320, netOutflowPct: 234 }) });
     expect(exitPlan(r)).toContain('234% of liquidity');
+    r.enrichment.flow = makeFlow({ netUsd: -158_320, netOutflowPct: 234, complete: false, coverageHours: 9.5 });
+    expect(exitPlan(r)).toContain('in the 9.5h of history CMC returned');
     expect(exitPlan(r)).not.toContain('No exit signal');
   });
   it.each(['RISK_BLOCK', 'FRENZY', 'DATA_SUSPECT', 'TOO_THIN', 'WATCH'] as const)(

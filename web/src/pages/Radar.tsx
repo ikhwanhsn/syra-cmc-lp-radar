@@ -32,6 +32,7 @@ export function Radar() {
     );
   }
 
+  const cooledCount = data.counts.COOLED_RUNNER ?? 0;
   // Suspect rows are noise by default; their filter shows them.
   const needle = query.trim().toLowerCase();
   const rows = data.rows.filter(
@@ -48,14 +49,24 @@ export function Radar() {
               {data.mode !== 'recorded' && <span className="live-dot" aria-hidden="true" />}
               // {data.mode === 'recorded' ? 'recorded session' : 'live telemetry'}
             </p>
-            <h1 className="display text-4xl sm:text-5xl">
-              Pools that ran,
-              <br />
-              then <em>cooled.</em>
-            </h1>
+            {cooledCount > 0 ? (
+              <h1 className="display text-4xl sm:text-5xl">
+                Pools that ran,
+                <br />
+                then <em>cooled.</em>
+              </h1>
+            ) : (
+              <h1 className="display text-4xl sm:text-5xl">
+                No pool passed
+                <br />
+                every rule <em>this scan.</em>
+              </h1>
+            )}
             <p className="mt-4 max-w-[52ch] text-[15px] text-soft">
-              Meteora DLMM pools that still trade after the hype rank first. Frenzies and risky tokens are dimmed.
-              Select any number to see the CoinMarketCap call behind it.
+              {cooledCount > 0
+                ? 'Meteora DLMM pools that still trade after the hype rank first.'
+                : 'Every checked pool failed at least one cooled-runner rule, so Watch pools come first.'}{' '}
+              Frenzies and risky tokens are dimmed. Select any number to see the CoinMarketCap call behind it.
             </p>
             <p className="note mt-5">
               //{' '}
@@ -135,8 +146,8 @@ export function Radar() {
       </div>
 
       <p className="note -mb-3">
-        // sorted by class first. the score ranks pools inside one class, so a watch pool can score higher than the
-        cooled runner above it.
+        // sorted by class first. the score ranks pools inside one class
+        {cooledCount > 0 ? ', so a watch pool can score higher than the cooled runner above it.' : '.'}
       </p>
       <Panel pad={false}>
         {rows.length === 0 ? (
@@ -266,7 +277,11 @@ export function Radar() {
 
       <Panel
         title="Repeat LPs in this scan"
-        aside={<span className="text-[13px] text-faint">{repeat?.repeatLps.length ?? 0} wallets</span>}
+        aside={
+          <span className="text-[13px] text-faint">
+            {repeat?.ready ? `${repeat.repeatLps.length} wallets` : 'waiting for the scan'}
+          </span>
+        }
       >
         <p className="mb-3 max-w-[80ch] text-soft">{repeat?.definition}</p>
         {repeat && repeat.repeatLps.length > 0 && (

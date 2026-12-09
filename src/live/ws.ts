@@ -7,6 +7,7 @@ import { RecentSet, CmcStream, type DataFrame, type Subscription } from '../cmc/
 import type { Radar, Scan } from '../core/radar.js';
 import type { LpEvent } from '../core/types.js';
 import { AlertEngine, type Alert, type AlertPool } from './alerts.js';
+import { MIN_EVENT_USD } from '../core/enrich.js';
 import { POLL_MS, POLL_TOKENS, pollOnce } from './poller.js';
 import type { Hub } from './sse.js';
 import type { Watchlist } from './watchlist.js';
@@ -293,11 +294,13 @@ export class LiveLayer {
     if (!this.recent.add(event.id)) return;
     const symbol =
       this.symbols.get(event.token) ?? this.pools.find((pool) => pool.token === event.token)?.symbol ?? '?';
+    this.engine.onLpEvent(event, source);
+    // Dust moves still count toward alerts, but the feed shows what the pool pages show: $100 and up.
+    if (event.usd < MIN_EVENT_USD) return;
     const item = { ...event, source, repeat: this.repeat.has(event.maker), symbol };
     this.events.unshift(item);
     this.events.length = Math.min(this.events.length, HISTORY);
     this.hub.publish({ event: 'lp', data: item });
-    this.engine.onLpEvent(event, source);
   }
 
   /** Offline demo: run the recorded REST events through the same alert code, in event order. */

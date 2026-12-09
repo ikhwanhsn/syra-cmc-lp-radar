@@ -1,5 +1,7 @@
 # Render's free plan sleeps after 15 minutes without traffic. Judging runs 10 to 25 Dec 2026, so ping the
-# public health check often enough that a judge never lands on a cold start. GitHub may delay scheduled runs.
+# service often enough that a judge rarely lands on a cold start. GitHub may delay or skip scheduled runs.
+# The Render address is pinged directly, so a broken custom domain cannot hide a sleeping service, and the
+# job fails (and shows red in Actions) when either address does not answer 200.
 name: Keep alive
 on:
   schedule:
@@ -9,9 +11,14 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Ping the live site
+      - name: Ping the service and the public domain
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 https://radar.syraa.fun/api/health || true)
-          echo "GET /api/health -> $code"
+          status=0
+          for url in https://syra-lp-radar.onrender.com/api/health https://radar.syraa.fun/api/health; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$url" || echo 000)
+            echo "GET $url -> $code"
+            [ "$code" = "200" ] || status=1
+          done
+          exit $status
