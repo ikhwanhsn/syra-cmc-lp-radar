@@ -17,11 +17,11 @@ X post URL into the form → publish → check it shows at https://dorahacks.io/
 | Tagline                        | Read the tide before you LP: a Meteora DLMM pool radar on the CoinMarketCap API, with the CMC call behind every number. |
 | Track                          | Markets and Trading Tools (one track only)                                                                              |
 | Repo                           | https://github.com/ikhwanhsn/syra-cmc-lp-radar                                                                          |
-| Demo video                     | {{DEMO_VIDEO_URL}}                                                                                                      |
+| Demo video                     | https://youtu.be/YVd37cIOP1c                                                                                            |
 | Live demo                      | https://radar.syraa.fun (judges: https://radar.syraa.fun/judge)                                                         |
 | Logo                           | `docs/brand/tidewatch-mark.svg` (export to PNG if the form needs it)                                                    |
 | Cover image                    | `web/public/og.png` (1200x630)                                                                                          |
-| X post URL (required question) | {{X_POST_URL}}                                                                                                          |
+| X post URL (required question) | https://x.com/Ikhwanhsn/status/2130653566851543376                                                                      |
 | Team                           | Solo, by Syra. Confirm 18+ in the form.                                                                                 |
 
 ## Description (paste as markdown)
@@ -33,7 +33,7 @@ X post URL into the form → publish → check it shows at https://dorahacks.io/
 | ----------------------------------- | ----------------------------------------------------------------------- |
 | Live                                | https://radar.syraa.fun                                                 |
 | Judge tour (no login, no key, 60 s) | https://radar.syraa.fun/judge                                           |
-| Video                               | {{DEMO_VIDEO_URL}}                                                      |
+| Video                               | https://youtu.be/YVd37cIOP1c                                            |
 | Repo                                | https://github.com/ikhwanhsn/syra-cmc-lp-radar                          |
 | Offline demo                        | `pnpm i && pnpm demo` (recorded CMC responses, labelled RECORDED)       |
 | For agents                          | `claude mcp add --transport http tidewatch https://radar.syraa.fun/mcp` |
@@ -66,7 +66,6 @@ One real call, saved on 3 Dec 2026 04:33 UTC with the Startup key ([raw JSON](ht
 const headers: Record<string, string> = { Accept: 'application/json' };
 if (key) headers['X-CMC_PRO_API_KEY'] = key;
 ```
-````
 
 ```http
 GET https://pro-api.coinmarketcap.com/v4/dex/spot-pairs/latest?network_slug=solana&dex_slug=meteora-dlmm&sort=volume_24h&sort_dir=desc&limit=100&liquidity_min=20000&volume_24h_min=50000
@@ -122,17 +121,19 @@ The idea behind the ranking is that pools which ran and then cooled are calmer p
 ## Pre-existing work and what is new
 
 Syra (https://syraa.fun) is a pre-existing project by the same author. This repo, its CMC integration and everything above were built from 3 to 9 December 2026 for this hackathon. The rule thresholds come from earlier Syra research and are named in `src/core/rules.ts`.
-
 ````
 
-## X post (paste after the BUIDL draft and the video exist)
+## X post (paste after the BUIDL draft exists; attach the video file natively, Premium account)
 
 ```text
 Tidewatch, built on the @CoinMarketCap API: a Meteora DLMM radar that shows LPs which Solana pools to skip, with the CMC call behind every number. CMC's DEX API and on-chain WebSocket made it possible.
 
-Video: {{DEMO_VIDEO_URL}}
-BUIDL: {{BUIDL_URL}}
+Demo video below 👇
+BUIDL: https://dorahacks.io/build/53850
 #BuildwithCMC
-````
+```
 
-Optional first reply: "On 7 Dec, of 200 Meteora DLMM pools CMC listed, Tidewatch kept 38 out before anyone deposits. Try it: https://radar.syraa.fun/judge". Keep API criticism out of the X post; it belongs in the BUIDL and the README.
+First reply (keeps a video link in the thread, since the rules ask for one): "Full demo: https://youtu.be/YVd37cIOP1c
+Try it: https://radar.syraa.fun/judge"
+
+Optional second reply: "On 7 Dec, of 200 Meteora DLMM pools CMC listed, Tidewatch kept 38 out before anyone deposits. Try it: https://radar.syraa.fun/judge". Keep API criticism out of the X post; it belongs in the BUIDL and the README.
