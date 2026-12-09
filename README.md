@@ -22,7 +22,7 @@ It never places trades and never signs transactions. No LLM is in the decision p
 
 ## Try it
 
-- Demo video (90 s): {{DEMO_VIDEO_URL}}
+- Demo video (2 min 35 s): {{DEMO_VIDEO_URL}}
 - Live: https://radar.syraa.fun (judges: https://radar.syraa.fun/judge, a 60-second tour)
 
 Offline, no key, on recorded CMC responses:

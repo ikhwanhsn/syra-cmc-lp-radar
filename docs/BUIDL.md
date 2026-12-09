@@ -26,7 +26,7 @@ X post URL into the form → publish → check it shows at https://dorahacks.io/
 
 ## Description (paste as markdown)
 
-```markdown
+````markdown
 **Before you LP a Meteora DLMM pool, Tidewatch tells you which pools to stay out of and why, with the CoinMarketCap API call behind every number.**
 
 |                                     |                                                                         |
@@ -52,13 +52,52 @@ LPs chase the hottest pools and get caught when liquidity leaves. Tidewatch answ
 
 ## CMC endpoints used
 
-21 REST endpoints and 3 WebSocket channels, each named with its plan and the file that calls it in the README table. Core: `/v4/dex/spot-pairs/latest` (pool universe), `/v1/dex/liquidity-change/list` (LP adds and removes per wallet), `/v1/dex/security/detail` (safety gate), `/v1/dex/token/pools` (pool age, sibling pools), `/v1/k-line/candles` (volatility, drawdown), `/v1/dex/holders/count` and `/trend/list`, `/v1/dex/tokens/trending/list` and `/new/list` (frenzy tags), `/v3/fear-and-greed/latest`, `/v1/global-metrics/quotes/latest`, `/v1/altcoin-season-index/latest` (market regime), and the WebSocket channels `onchain@liquidity_event`, `onchain@pool_metric`, `onchain@kline`.
+21 REST endpoints and 3 WebSocket channels in the code, each named with its plan and the file that calls it in the README table. 20 REST endpoints and 2 channels have a saved HTTP 200 or data frame in docs/evidence; `/v1/dex/meme/list` answered HTTP 403 on our key (it only adds a context tag) and `onchain@kline` was not captured in the WebSocket transcript. Core: `/v4/dex/spot-pairs/latest` (pool universe), `/v1/dex/liquidity-change/list` (LP adds and removes per wallet), `/v1/dex/security/detail` (safety gate), `/v1/dex/token/pools` (pool age, sibling pools), `/v1/k-line/candles` (volatility, drawdown), `/v1/dex/holders/count` and `/trend/list`, `/v1/dex/tokens/trending/list` and `/new/list` (frenzy tags), `/v3/fear-and-greed/latest`, `/v1/global-metrics/quotes/latest`, `/v1/altcoin-season-index/latest` (market regime), and the WebSocket channels `onchain@liquidity_event`, `onchain@pool_metric`, `onchain@kline`.
 
 ## Evidence of real API calls
 
 - Every API response carries `receipts[]`: endpoint, params, HTTP status, credits, time and a SHA-256 of the body. Select any underlined number on the site to see it.
 - Saved runs: 383 calls with a Startup key and 149 keyless (3 Dec), a 200-frame WebSocket transcript, a full live scan (7 Dec) and an MCP session against the live server.
 - Live counters: `/api/health`, `/api/usage`, `/api/version` (the commit that is live).
+
+One real call, saved on 3 Dec 2026 04:33 UTC with the Startup key ([raw JSON](https://github.com/ikhwanhsn/syra-cmc-lp-radar/blob/main/docs/evidence/2026-12-03T04-33-03Z/calls/003-v4-dex-spot-pairs-latest.json)). The key is sent only from the server, in a header ([src/cmc/transport.ts](https://github.com/ikhwanhsn/syra-cmc-lp-radar/blob/main/src/cmc/transport.ts)):
+
+```ts
+const headers: Record<string, string> = { Accept: 'application/json' };
+if (key) headers['X-CMC_PRO_API_KEY'] = key;
+```
+````
+
+```http
+GET https://pro-api.coinmarketcap.com/v4/dex/spot-pairs/latest?network_slug=solana&dex_slug=meteora-dlmm&sort=volume_24h&sort_dir=desc&limit=100&liquidity_min=20000&volume_24h_min=50000
+X-CMC_PRO_API_KEY: [REDACTED]
+```
+
+Response (HTTP 200, 717 ms, 100 pools, trimmed to the first one):
+
+```json
+{
+  "status": { "timestamp": "2026-12-03T04:33:05.974Z", "error_code": "0", "elapsed": 451, "credit_count": 1 },
+  "data": [
+    {
+      "name": "ANT/USDC",
+      "contract_address": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
+      "dex_slug": "meteora-dlmm",
+      "network_slug": "Solana",
+      "quote": [
+        {
+          "price": 114.1494395978528,
+          "volume_24h": 20585018.071251035,
+          "liquidity": 429575.9745974111,
+          "percent_change_price_24h": 0.0523
+        }
+      ]
+    }
+  ]
+}
+```
+
+Tidewatch stores this as a receipt with the SHA-256 of the full body (`25a4c36e…a685a9`), and every number built from it links back to it.
 
 ## What the CMC API made possible
 
@@ -83,7 +122,8 @@ The idea behind the ranking is that pools which ran and then cooled are calmer p
 ## Pre-existing work and what is new
 
 Syra (https://syraa.fun) is a pre-existing project by the same author. This repo, its CMC integration and everything above were built from 3 to 9 December 2026 for this hackathon. The rule thresholds come from earlier Syra research and are named in `src/core/rules.ts`.
-```
+
+````
 
 ## X post (paste after the BUIDL draft and the video exist)
 
@@ -93,6 +133,6 @@ Tidewatch, built on the @CoinMarketCap API: a Meteora DLMM radar that shows LPs 
 Video: {{DEMO_VIDEO_URL}}
 BUIDL: {{BUIDL_URL}}
 #BuildwithCMC
-```
+````
 
 Optional first reply: "On 7 Dec, of 200 Meteora DLMM pools CMC listed, Tidewatch kept 38 out before anyone deposits. Try it: https://radar.syraa.fun/judge". Keep API criticism out of the X post; it belongs in the BUIDL and the README.
