@@ -145,10 +145,10 @@ export class LiveLayer {
     if (this.mode === 'websocket') this.startPolling('polling (Basic)');
   }
 
-  /** The client put the key aside: stop streaming and poll the keyless API. */
-  retire(reason: string): void {
+  /** The client put the key aside: stop streaming and poll the keyless API. The client keeps the reason for the API. */
+  retire(): void {
     if (this.mode === 'recorded' || this.mode === 'polling (keyless)') return;
-    this.lastError = reason;
+    this.lastError = null;
     this.stopStreams();
     this.startPolling('polling (keyless)');
   }

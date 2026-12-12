@@ -38,7 +38,7 @@ export function createApp(config: Config = loadConfig()): App {
   const hub = new Hub();
   const watchlist = new Watchlist(persist && join(persist, 'watchlist.json'));
   const live = new LiveLayer(radar, config, hub, watchlist);
-  cmc.onRetire = (reason) => live.retire(reason);
+  cmc.onRetire = () => live.retire();
   if (config.keyRetired) cmc.retired = { reason: config.keyRetired, at: new Date().toISOString() };
   const keyUntil = config.keyUntil;
   if (keyUntil !== null && cmc.keyed && !recorded) {

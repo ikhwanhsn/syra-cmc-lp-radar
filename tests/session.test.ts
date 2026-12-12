@@ -455,11 +455,11 @@ describe('after the hackathon key goes back to Basic', () => {
     const config = loadConfig({ CMC_PRO_API_KEY: 'k' });
     const cmc = new CmcClient({ transport, apiKey: 'k', budget: new Budget(null, 10, 10) });
     const live = new LiveLayer(new Radar(cmc, config), config, new Hub(), new Watchlist(null));
-    cmc.onRetire = (reason) => live.retire(reason);
+    cmc.onRetire = () => live.retire();
     live['mode'] = 'websocket';
     live['pools'] = [{ pool: 'p1', token: 't1', quote: 'q', symbol: 'T1', liquidityUsd: 1 }];
     cmc.retireKey('test downgrade');
-    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', lastError: 'test downgrade' });
+    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', lastError: null });
     await live.poll();
     expect(cmc.receipts.latest(5).map((receipt) => receipt.params.address)).toContain('t1');
     live.stop();
@@ -474,11 +474,11 @@ describe('after the hackathon key goes back to Basic', () => {
     const config = loadConfig({ CMC_PRO_API_KEY: 'k' });
     const cmc = new CmcClient({ transport, apiKey: 'k', budget: new Budget(null, 10, 10) });
     const live = new LiveLayer(new Radar(cmc, config), config, new Hub(), new Watchlist(null));
-    cmc.onRetire = (reason) => live.retire(reason);
+    cmc.onRetire = () => live.retire();
     live['mode'] = 'websocket';
     await cmc.call(ENDPOINTS.fearGreed, { schema: z.unknown() });
     expect(cmc.degraded?.reason).toBe('invalid key');
-    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', state: 'polling', lastError: 'invalid key' });
+    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', state: 'polling', lastError: null });
     live.stop();
   });
 

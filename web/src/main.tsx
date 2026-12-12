@@ -78,13 +78,6 @@ function Banner({ usage }: { usage: UsageData | null }) {
       </p>
     );
   }
-  if (usage.degraded) {
-    return (
-      <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-bad">
-        The CMC key stopped working ({usage.degraded.reason}). Running keyless.
-      </p>
-    );
-  }
   // Context-only lists (meme) come back as planLimits on the server, so these are real refusals.
   const blocked = usage.blocked;
   if (blocked.length) {
