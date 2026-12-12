@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import WebSocket from 'ws';
 import type { Budget } from './budget.js';
-import { redact, sha256, EXCERPT_LIMIT, type Receipt, type ReceiptStore } from './receipts.js';
+import { redact, sha256, excerptOf, type Receipt, type ReceiptStore } from './receipts.js';
 
 export const WS_URL = 'wss://pro-stream.coinmarketcap.com/v1';
 export const MAX_SUBS_PER_CONNECTION = 100;
@@ -270,7 +270,7 @@ export class CmcStream extends EventEmitter {
       latencyMs: Math.max(0, this.now() - ts),
       cache: 'live',
       sha256: sha256(text),
-      excerpt: redact(text, [this.options.apiKey]).slice(0, EXCERPT_LIMIT),
+      excerpt: excerptOf(redact(text, [this.options.apiKey])),
     });
     const push: DataFrame = { channel: frame.channel, params, data: data as Record<string, unknown>, ts, receipt };
     this.emit('data', push);

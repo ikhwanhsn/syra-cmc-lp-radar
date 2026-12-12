@@ -83,7 +83,8 @@ export const getSpotPairs = (cmc: CmcClient, chain: ChainConfig, q: SpotPairQuer
       scroll_id: q.scrollId,
     },
     schema: s.spotPairsSchema,
-    ttlSec: 5 * MIN,
+    // A cursor is new on every scan, so a cached later page would never be read again.
+    ...(q.scrollId ? {} : { ttlSec: 5 * MIN }),
     essential: true,
   });
 
@@ -152,7 +153,7 @@ export const getLiquidityChanges = (cmc: CmcClient, chain: ChainConfig, q: Liqui
       maker: q.maker,
     },
     schema: s.liquidityChangesSchema,
-    ttlSec: q.ttlSec ?? 30 * MIN,
+    ...(q.lastId ? {} : { ttlSec: q.ttlSec ?? 30 * MIN }),
   });
 
 export const getSecurity = (cmc: CmcClient, chain: ChainConfig, token: string) =>

@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { Budget } from './budget.js';
 import { KEYED_BASE, KEYLESS_BASE, classifyFailure, shouldDropKey, type FailureKind } from './keyless.js';
 import { Limiter, sleep } from './limiter.js';
-import { EXCERPT_LIMIT, ReceiptStore, redact, sha256, type CmcStatus, type Receipt } from './receipts.js';
+import { ReceiptStore, excerptOf, redact, sha256, type CmcStatus, type Receipt } from './receipts.js';
 import { recordingKey, type Transport, type UpstreamRequest } from './transport.js';
 
 export interface EndpointDef {
@@ -70,7 +70,7 @@ interface CacheEntry {
 const RATE_DELAYS_MS = [5_000, 10_000, 15_000, 20_000, 30_000, 30_000];
 const SERVER_DELAYS_MS = [1_500, 4_000];
 const PLAN_BLOCK_MS = 60 * 60_000;
-const CACHE_LIMIT = 3000;
+export const CACHE_LIMIT = 400;
 
 /** Time until the next UTC minute, plus a second for clock drift. */
 export const msToNextMinute = (now: number): number => 60_000 - (now % 60_000) + 1_000;
@@ -98,7 +98,7 @@ export class CmcClient {
   degraded: { reason: string; at: string } | null = null;
   /** Set when the key lost Startup access (the hackathon key reverts to Basic at close), so it was put aside on purpose. */
   retired: { reason: string; at: string } | null = null;
-  /** Called once when the key is retired, so the live layer can switch to polling. */
+  /** Called once when the key is retired or stops working, so the live layer can switch to polling. */
   onRetire: ((reason: string) => void) | undefined;
 
   private apiKey: string | undefined;
@@ -168,12 +168,20 @@ export class CmcClient {
    */
   retireKey(reason: string): void {
     if (!this.apiKey || this.recorded) return;
-    this.apiKey = undefined;
     this.retired = { reason, at: new Date(this.now()).toISOString() };
+    this.dropKey(reason);
+  }
+
+  private dropKey(reason: string): void {
+    this.apiKey = undefined;
     this.planBlocked.clear();
     this.cache.clear();
     this.limiter.configure(1, 2_200);
     this.onRetire?.(reason);
+  }
+
+  get cacheSize(): number {
+    return this.cache.size;
   }
 
   blockedEndpoints(): { endpoint: string; reason: string }[] {
@@ -278,10 +286,12 @@ export class CmcClient {
         await this.sleep(SERVER_DELAYS_MS[serverTry++] as number);
         continue;
       }
-      if (this.apiKey && shouldDropKey(kind)) {
-        this.apiKey = undefined;
-        this.degraded = { reason: message, at: new Date(this.now()).toISOString() };
-        this.limiter.configure(1, 2_200);
+      // Check the key this request was sent with: parallel calls can fail after the first one dropped it.
+      if (receipt.mode === 'keyed' && !this.recorded && shouldDropKey(kind)) {
+        if (this.apiKey) {
+          this.degraded = { reason: message, at: new Date(this.now()).toISOString() };
+          this.dropKey(message);
+        }
         if (def.keyless) continue; // retry once on the keyless root
       }
       // 1013 on the keyless root depends on the params (time windows), so only block Startup endpoints.
@@ -328,15 +338,17 @@ export class CmcClient {
       latencyMs: response.latencyMs ?? Date.now() - started,
       cache: this.recorded ? 'recorded' : 'live',
       sha256: response.sha256 ?? sha256(response.text),
-      excerpt: redact(response.text, [this.configuredKey]).slice(0, EXCERPT_LIMIT),
+      excerpt: excerptOf(redact(response.text, [this.configuredKey])),
     });
     this.onRaw?.({ request, key, httpStatus: response.status, text: response.text, receipt });
     return { receipt, json };
   }
 
   private store(key: string, ttlSec: number, data: unknown, receipt: Receipt): void {
+    const now = this.now();
+    for (const [id, entry] of this.cache) if (entry.expires <= now) this.cache.delete(id);
     this.cache.delete(key);
-    this.cache.set(key, { data, receipt, storedAt: this.now(), expires: this.now() + ttlSec * 1000 });
+    this.cache.set(key, { data, receipt, storedAt: now, expires: now + ttlSec * 1000 });
     if (this.cache.size > CACHE_LIMIT) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);

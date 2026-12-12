@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { createApp, type App } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { CmcClient } from '../src/cmc/client.js';
@@ -464,6 +465,23 @@ describe('after the hackathon key goes back to Basic', () => {
     live.stop();
   });
 
+  it('falls back to keyless polling when CMC rejects the key', async () => {
+    const transport: Transport = {
+      kind: 'live',
+      send: async (_request, _base, key) =>
+        key ? { status: 401, text: fail('1001', 'invalid key') } : { status: 200, text: ok({ lcs: [] }) },
+    };
+    const config = loadConfig({ CMC_PRO_API_KEY: 'k' });
+    const cmc = new CmcClient({ transport, apiKey: 'k', budget: new Budget(null, 10, 10) });
+    const live = new LiveLayer(new Radar(cmc, config), config, new Hub(), new Watchlist(null));
+    cmc.onRetire = (reason) => live.retire(reason);
+    live['mode'] = 'websocket';
+    await cmc.call(ENDPOINTS.fearGreed, { schema: z.unknown() });
+    expect(cmc.degraded?.reason).toBe('invalid key');
+    expect(live.status()).toMatchObject({ mode: 'polling (keyless)', state: 'polling', lastError: 'invalid key' });
+    live.stop();
+  });
+
   it('reports the meme 403 as a plan limit, not a blocked endpoint', () => {
     const app = createApp(loadConfig({ CMC_MODE: 'keyless' }));
     app.cmc['planBlocked'].set('meme', { until: Date.now() + 60_000, message: 'HTTP 403' });
@@ -481,6 +499,32 @@ describe('after the hackathon key goes back to Basic', () => {
     );
     expect(modeInfo(app)).toMatchObject({ mode: 'keyless', retired: { reason: expect.stringContaining('passed') } });
     expect(modeInfo(app).label).toContain('went back to Basic');
+  });
+});
+
+describe('radar memory', () => {
+  it('drops expired token reports on write, keeps at most 80 and reports sizes', async () => {
+    let now = Date.parse('2026-12-03T00:00:00Z');
+    const transport: Transport = { kind: 'live', send: async () => ({ status: 400, text: fail('400', 'bad') }) };
+    const cmc = new CmcClient({ transport, budget: new Budget(null, 10, 10), now: () => now });
+    cmc['limiter'].configure(20, 0);
+    const radar = new Radar(cmc, loadConfig({ CMC_MODE: 'keyless' }));
+    const load = (token: string) => radar['tokenData']('solana', 'meteora-dlmm', token);
+    await load('old');
+    now += 30 * 60_000;
+    await load('new');
+    expect([...radar['tokens'].keys()]).toEqual(['solana:meteora-dlmm:new']);
+    for (let n = 0; n < 85; n++) await load(`t${n}`);
+    expect(radar['tokens'].size).toBe(80);
+    expect(radar.memoryLine()).toMatch(/^Scan memory: heapUsed=\d+MB rss=\d+MB cache=0 tokens=80 receipts=\d+$/);
+  });
+
+  it('calls onScan after a finished scan', async () => {
+    const fresh = recorded();
+    const onScan = vi.fn();
+    fresh.radar.onScan = onScan;
+    const result = await fresh.radar.scan();
+    expect(onScan).toHaveBeenCalledExactlyOnceWith(result);
   });
 });
 

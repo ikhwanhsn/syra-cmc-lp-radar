@@ -90,7 +90,7 @@ export function pickShortlist(pools: UniversePool[], size: number): UniversePool
 }
 
 const TOKEN_TTL_MS = 30 * 60_000;
-const REPORT_CACHE = 500;
+const REPORT_CACHE = 80;
 /** Regime is served from memory and refreshed behind the reader; past the second age the reader waits. */
 const REGIME_FRESH_MS = 5 * 60_000;
 const REGIME_STALE_MS = 60 * 60_000;
@@ -106,6 +106,8 @@ export class Radar {
   private tokenJobs = new Map<string, Promise<TokenData>>();
   private readonly probe = new PoolCandleProbe();
   private rateLimitApplied = false;
+  /** Called after each finished scan. The server logs memory here; stdout belongs to MCP in stdio mode. */
+  onScan: ((scan: Scan) => void) | undefined;
 
   constructor(
     readonly cmc: CmcClient,
@@ -114,6 +116,13 @@ export class Radar {
 
   latest(chain: string, dex: string): Scan | null {
     return this.scans.get(`${chain}:${dex}`) ?? null;
+  }
+
+  /** One log line to check that memory stays flat between scans. */
+  memoryLine(): string {
+    const { heapUsed, rss } = process.memoryUsage();
+    const mb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+    return `Scan memory: heapUsed=${mb(heapUsed)}MB rss=${mb(rss)}MB cache=${this.cmc.cacheSize} tokens=${this.tokens.size} receipts=${this.cmc.receipts.restSize}`;
   }
 
   /** One scan at a time per DEX; concurrent callers share it. */
@@ -214,6 +223,7 @@ export class Radar {
       };
       this.scans.set(`${chainId}:${dex}`, scan);
       Object.assign(p, { running: false, step: 'idle' });
+      this.onScan?.(scan);
       return scan;
     } catch (error) {
       Object.assign(p, { running: false, step: 'failed', error: (error as Error).message });
@@ -252,7 +262,10 @@ export class Radar {
 
   private async loadToken(chainId: string, dex: string, token: string, key: string): Promise<TokenData> {
     const data = await fetchTokenData(this.cmc, getChain(chainId), dex, token);
-    this.tokens.set(key, { at: this.cmc.clock(), data });
+    const now = this.cmc.clock();
+    for (const [id, entry] of this.tokens) if (now - entry.at >= TOKEN_TTL_MS) this.tokens.delete(id);
+    this.tokens.delete(key);
+    this.tokens.set(key, { at: now, data });
     if (this.tokens.size > REPORT_CACHE) {
       const oldest = this.tokens.keys().next().value;
       if (oldest !== undefined) this.tokens.delete(oldest);

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EXCERPT_LIMIT, sha256 } from '../cmc/receipts.js';
+import { excerptOf, sha256 } from '../cmc/receipts.js';
 import type { Config } from '../config.js';
 import { CHAINS, getChain } from '../config.js';
 import { RecentSet, CmcStream, type DataFrame, type Subscription } from '../cmc/ws.js';
@@ -335,7 +335,7 @@ export class LiveLayer {
       latencyMs: 0,
       cache: 'recorded',
       sha256: sha256(text),
-      excerpt: text.slice(0, EXCERPT_LIMIT),
+      excerpt: excerptOf(text),
     });
     return {
       channel: String(raw.frame.channel),

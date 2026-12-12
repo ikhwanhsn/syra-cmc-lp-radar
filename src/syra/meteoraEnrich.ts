@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { num } from '../cmc/schemas.js';
-import { EXCERPT_LIMIT, sha256, type Receipt, type ReceiptStore } from '../cmc/receipts.js';
+import { excerptOf, sha256, type Receipt, type ReceiptStore } from '../cmc/receipts.js';
 
 /** Optional non-CMC enrichment: CMC has no bin step or fee tier. Off by default. */
 export const METEORA_BASE = 'https://dlmm.datapi.meteora.ag';
@@ -42,7 +42,7 @@ export async function fetchMeteora(
     latencyMs: Date.now() - started,
     cache: 'live',
     sha256: sha256(text),
-    excerpt: text.slice(0, EXCERPT_LIMIT),
+    excerpt: excerptOf(text),
   });
   if (!response.ok) throw new Error(`Meteora answered HTTP ${response.status}`);
   const data = schema.parse(JSON.parse(text));

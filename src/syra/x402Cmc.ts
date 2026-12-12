@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { EXCERPT_LIMIT, redact, sha256, type Receipt, type ReceiptStore } from '../cmc/receipts.js';
+import { excerptOf, redact, sha256, type Receipt, type ReceiptStore } from '../cmc/receipts.js';
 
 /**
  * Optional: let the local MCP server pay CMC per call over x402 on Base. Off by default,
@@ -162,7 +162,7 @@ export async function paidCmcCall(path: string, params: Record<string, string>, 
     latencyMs: Date.now() - started,
     cache: 'live',
     sha256: sha256(text),
-    excerpt: text.slice(0, EXCERPT_LIMIT),
+    excerpt: excerptOf(text),
   });
   return { data: result.data, receipt, priceUsd: required.usd, charged: result.charged };
 }

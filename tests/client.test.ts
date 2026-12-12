@@ -4,8 +4,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { Budget } from '../src/cmc/budget.js';
-import { CmcClient, CmcError, parseStatus } from '../src/cmc/client.js';
-import { ENDPOINTS, getHolders, getLiquidityChanges, getNativeOhlcv, getTrending } from '../src/cmc/endpoints.js';
+import { CACHE_LIMIT, CmcClient, CmcError, parseStatus } from '../src/cmc/client.js';
+import {
+  ENDPOINTS,
+  getHolders,
+  getLiquidityChanges,
+  getNativeOhlcv,
+  getSpotPairs,
+  getTrending,
+} from '../src/cmc/endpoints.js';
 import { classifyFailure } from '../src/cmc/keyless.js';
 import { Limiter, mapLimit } from '../src/cmc/limiter.js';
 import { ReceiptStore, redact, sha256, type Receipt } from '../src/cmc/receipts.js';
@@ -25,6 +32,61 @@ async function caught(job: Promise<unknown>): Promise<CmcError> {
   }
   throw new Error('Expected a failure');
 }
+
+describe('memory bounds', () => {
+  const call = (cmc: CmcClient, n: number, ttlSec: number) =>
+    cmc.call(ENDPOINTS.fearGreed, { schema: any, params: { n }, ttlSec });
+
+  it('evicts expired entries on the next store, wherever they sit', async () => {
+    let now = NOW;
+    const { cmc } = client(() => ({ text: ok({}) }), { now: () => now });
+    await call(cmc, 1, 1000);
+    await call(cmc, 2, 10);
+    await call(cmc, 3, 10);
+    now += 10_000;
+    await call(cmc, 4, 10);
+    expect([...cmc['cache'].values()].map((entry) => entry.receipt.params.n)).toEqual([1, 4]);
+  });
+
+  it('keeps at most CACHE_LIMIT entries and drops the oldest', async () => {
+    const { cmc, transport } = client(() => ({ text: ok({}) }));
+    for (let n = 0; n < CACHE_LIMIT + 5; n++) await call(cmc, n, 60);
+    expect(CACHE_LIMIT).toBe(400);
+    expect(cmc.cacheSize).toBe(CACHE_LIMIT);
+    const before = transport.calls.length;
+    await call(cmc, CACHE_LIMIT + 4, 60);
+    expect(transport.calls).toHaveLength(before);
+    await call(cmc, 0, 60);
+    expect(transport.calls).toHaveLength(before + 1);
+  });
+
+  it('caches first pages but not pages behind a cursor', async () => {
+    const { cmc, transport } = client((request) => ({
+      text: request.path.includes('spot-pairs') ? ok([]) : ok({ lcs: [], lastId: '' }),
+    }));
+    const lps = (lastId?: string) => getLiquidityChanges(cmc, chain, { token: 't', limit: 100, lastId, ttlSec: 60 });
+    const pairs = (scrollId?: string) =>
+      getSpotPairs(cmc, chain, { dex: 'meteora-dlmm', limit: 100, liquidityMin: 1, volumeMin: 1, scrollId });
+    for (const page of [lps, pairs]) {
+      const start = transport.calls.length;
+      const size = cmc.cacheSize;
+      await page('cursor');
+      await page('cursor');
+      expect(transport.calls.length - start).toBe(2);
+      expect(cmc.cacheSize).toBe(size);
+      await page();
+      await page();
+      expect(transport.calls.length - start).toBe(3);
+      expect(cmc.cacheSize).toBe(size + 1);
+    }
+  });
+
+  it('keeps 2000 REST receipts by default', async () => {
+    const { cmc } = client(() => ({ text: ok({}) }));
+    for (let n = 0; n < 2005; n++) await cmc.call(ENDPOINTS.fearGreed, { schema: any, params: { n } });
+    expect(cmc.receipts.restSize).toBe(2000);
+  });
+});
 
 describe('receipts', () => {
   it('describes a successful call', async () => {
@@ -243,6 +305,20 @@ describe('failures', () => {
     expect(cmc.degraded?.reason).toBe('invalid');
     expect(cmc.keyed).toBe(false);
     expect(transport.calls.map((call) => call.key)).toEqual([KEY, undefined]);
+  });
+
+  it('tells the live layer once when the key stops working, and saves every parallel call', async () => {
+    const { cmc } = client((_, __, key) => (key ? { status: 401, text: fail('1001', 'invalid') } : { text: ok({}) }), {
+      apiKey: KEY,
+    });
+    const reasons: string[] = [];
+    cmc.onRetire = (reason) => reasons.push(reason);
+    const results = await Promise.all(
+      [1, 2, 3].map((n) => cmc.call(ENDPOINTS.fearGreed, { schema: any, params: { n } })),
+    );
+    expect(results.map(({ receipt }) => receipt.mode)).toEqual(['keyless', 'keyless', 'keyless']);
+    expect(reasons).toEqual(['invalid']);
+    expect(cmc.retired).toBeNull();
   });
 
   it('blocks a Startup endpoint after a plan error, so a downgraded key degrades once', async () => {

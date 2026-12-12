@@ -64,6 +64,7 @@ async function scan(): Promise<void> {
   }
 }
 
+app.radar.onScan = () => console.log(app.radar.memoryLine());
 app.live.start();
 void scan();
 if (!app.cmc.recorded) setInterval(() => void scan(), app.config.scanMinutes * 60_000).unref();

@@ -36,6 +36,11 @@ export function toRef(receipt: Receipt): ReceiptRef {
 
 export const EXCERPT_LIMIT = 600;
 
+/** Copies the start of a body. A plain slice() keeps the whole body in memory for as long as the excerpt lives. */
+export function excerptOf(text: string): string {
+  return Buffer.from(text.slice(0, EXCERPT_LIMIT)).toString();
+}
+
 export function sha256(text: string): string {
   return createHash('sha256').update(text).digest('hex');
 }
@@ -56,7 +61,7 @@ export class ReceiptStore {
   private counter = 0;
 
   constructor(
-    private readonly restLimit = 4000,
+    private readonly restLimit = 2000,
     private readonly streamLimit = 500,
   ) {}
 
@@ -73,6 +78,10 @@ export class ReceiptStore {
       if (oldest !== undefined) map.delete(oldest);
     }
     return receipt;
+  }
+
+  get restSize(): number {
+    return this.rest.size;
   }
 
   /** Changes whenever a receipt is added. */
